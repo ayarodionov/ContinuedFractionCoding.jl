@@ -6,6 +6,7 @@
 # Run with:  julia --project demos/e_demo.jl
 using ContinuedFractionCoding
 using Printf
+include("alphabet.jl")
 
 j = 50_000                                    # binary digits of e - 2 used
 setprecision(BigFloat, j + 128)
@@ -25,7 +26,6 @@ v = 2 + cf_value(q)
 @printf("value of that fraction: %.20f\n", Float64(v))
 @printf("e                     : %.20f\n\n", Float64(BigFloat(MathConstants.e)))
 
-# the "message" e spells, one byte per quotient (a - 1), printables only
 nq = 5_000
 function gauss_quotients(num::BigInt, den::BigInt, nq::Int)
     out = Vector{Int}(undef, nq)
@@ -40,9 +40,11 @@ quot = gauss_quotients(m, big(1) << j, nq)
 @assert quot[1:n] == q                        # decoder agrees with Gauss map
 @assert all(k -> quot[3k-1] == 2k, 1:100)     # Euler's pattern: 2k at 3k-1
 
-text = join(map(a -> 32 <= a - 1 <= 126 ? Char(a - 1) : '.', quot[1:150]))
-println("as a byte message: \"", text, "\"")
-println("-- once 2k - 1 > 31, e politely recites the odd ASCII characters\n")
+# the "message" e spells, in the alphabet of alphabet.jl
+println("as a message: \"", as_text(quot[1:150]), "\"")
+println(TOO_BIG_NOTE)
+println("-- e politely recites every second letter of the alphabet, then only ",
+        TOO_BIG, "\n")
 
 # ---- 2. e is NOT a Gauss-Kuzmin source: the rate gives it away ----
 code = cf_encode(quot)

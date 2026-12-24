@@ -12,8 +12,7 @@
 # Run with:  julia --project demos/planck_demo.jl
 using ContinuedFractionCoding
 using Printf
-
-as_text(q) = join(map(a -> 32 <= a - 1 <= 126 ? Char(a - 1) : '.', q))
+include("alphabet.jl")
 
 function gauss_quotients(num::BigInt, den::BigInt, nmax::Int)
     out = Int[]
@@ -46,7 +45,7 @@ m = BigInt(floor(frac * (big(1) << j)))
 qh = gauss_quotients(m, big(1) << j, 5_000)
 println("hbar = h/2pi = 1.054571817...e-34 J*s -- irrational, thanks to pi")
 println("  0.0545718... = [0; ", join(qh[1:14], ", "), ", ...]")
-println("  message : \"", as_text(qh[1:120]), "\"")
+println("  message : \"", as_text(qh[1:120]), "\"  ", TOO_BIG_NOTE)
 code = cf_encode(qh)
 @printf("  %d quotients re-encoded : %.4f bits/quotient\n",
         length(qh), length(code) / length(qh))

@@ -9,6 +9,7 @@
 # Run with:  julia --project demos/pi_demo.jl
 using ContinuedFractionCoding
 using Printf
+include("alphabet.jl")
 
 j = 20_000                                    # binary digits of pi - 3 used
 setprecision(BigFloat, j + 128)
@@ -28,9 +29,9 @@ v = 3 + cf_value(q)
 @printf("value of that fraction: %.20f\n", Float64(v))
 @printf("pi                    : %.20f\n\n", Float64(BigFloat(pi)))
 
-# the "message" pi spells, one byte per quotient (a - 1), printables only
-text = join(map(a -> 32 <= a - 1 <= 126 ? Char(a - 1) : '.', q))
-println("as a byte message: \"", text, "\"  -- alas, pi keeps its secrets\n")
+# the "message" pi spells, in the alphabet of alphabet.jl
+println("as a message: \"", as_text(q), "\"  -- alas, pi keeps its secrets")
+println(TOO_BIG_NOTE, "\n")
 
 # ---- 2. is pi a Gauss-Kuzmin source?  re-encode its quotients ----
 function gauss_quotients(num::BigInt, den::BigInt, nq::Int)

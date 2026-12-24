@@ -112,7 +112,8 @@ prepend a length header and `cf_decode` extracts the partial quotients.
 ```
 pi = [3; 7, 15, 1, 292, 1, 1, 1, 2, 1, 3, 1, 14, 2, 1, 1, 2, 2, 2, 2, 1, 84, ...]
 
-as a byte message: "....................S........."  -- alas, pi keeps its secrets
+as a message: "nm □   e t ue  eeee Ye  mtc ae"  -- alas, pi keeps its secrets
+(□ = quotient above 95)
 
 5000 quotients of pi re-encoded: 3.4124 bits/quotient
 Gauss-Kuzmin entropy rate    : 3.4237 bits/quotient
@@ -121,8 +122,10 @@ largest quotient seen        : 20776 (at position 431)
 
 π is (conjecturally) a typical real: its quotients are statistically
 Gauss–Kuzmin, so the coder finds them incompressible — the re-encoding
-rate lands within 0.3% of `GK_ENTROPY`. Read as bytes, the message is
-noise; only the quotient 84 surfaces as the letter "S".
+rate lands within 0.3% of `GK_ENTROPY`. Spelled in the 95 printable
+ASCII characters (1 = space, 2 = "e", 3 = "t", ... by English letter
+frequency), the message is noise; the quotient 292 is too large for the
+alphabet and shows as □.
 
 `e_demo.jl` is the mirror image. By Euler's 1737 result
 `e = [2; 1, 2, 1, 1, 4, 1, 1, 6, 1, 1, 8, ...]` — the quotient `2k` at
@@ -131,8 +134,9 @@ every position `3k − 1` — so e is as *atypical* as a real can be:
 ```
 e = [2; 1, 2, 1, 1, 4, 1, 1, 6, 1, 1, 8, 1, 1, 10, 1, 1, 12, ...]
 
-as a byte message: "...............!..#..%..'..)..+..-../..1..3..5..7..9..;..=..?..A..C..E..G..."
--- once 2k - 1 > 31, e politely recites the odd ASCII characters
+as a message: " e  a  i  s  r  l  u  w  g  p  v  j  q  !  #  %  '  )  +  -  /  1  3  5  7  9  ;  =  ?  A  C  E  G  I  K  M  O  Q  S  U  W  Y  [  ]  _  {  }  □  □  □ "
+(□ = quotient above 95)
+-- e politely recites every second letter of the alphabet, then only □
 
 5000 quotients of e re-encoded : 7.5180 bits/quotient
 Gauss-Kuzmin entropy rate      : 3.4237 bits/quotient (pi got 3.4124)
@@ -149,10 +153,11 @@ CF coder and infinitely compressible for anyone who knows the formula.
 `collatz_demo.jl` plays the same game with 3n+1 trajectories: the orbit
 of `n` becomes the continued fraction `[0; n, c1, c2, ..., 1]` — a real
 number that *is* the trajectory. Start 27 (112 steps, peak 9232) is a
-rational with a 278-digit denominator whose byte message surfaces
-fragments like `y<.[-.E"i4.O'`; start 75 ends in silence (`"J.p..T..?......"`)
-because the final crash through the powers of two is all unprintable
-bytes. The punchline: the CF code spends 8–17 bits per step on a
+rational with a 278-digit denominator whose message, in the same
+alphabet, is mostly □ (values above 95) until the orbit comes down:
+`B□{3kK(□:□U-prowsae `. Starts 27 and 88 both end in `prowsae `, the
+shared descent 40, 20, 10, 5, 16, 8, 4, 2, 1; start 75 (`P□□□□Z□□E%wsae `)
+joins it only at 16. The punchline: the CF code spends 8–17 bits per step on a
 trajectory whose true entropy is just `log2(n)` — the start number
 determines everything. Collatz orbits are even worse for a CF coder than
 e: Kolmogorov complexity versus what any digit-based coder can see.
