@@ -195,7 +195,9 @@ symbol.
 deeper and longer the larger it is. The golden ratio repeats one note, √7
 loops a four-note riff, e climbs steadily into bells, and π wanders until
 292 tolls on the fourth note. Planck's h is a tune of 15 notes that simply
-ends, while ħ plays on forever. There is also a stereo duet of e and π.
+ends, while ħ plays on forever. There is also a stereo duet of e and π:
+**[▶ play it in the browser](https://ayarodionov.github.io/ContinuedFractionCoding.jl/duet.html)**
+(saved as `docs/audio/duet_e_pi.wav`).
 The demo writes WAV files to `demos/music/`, which git ignores.
 
 A measured head-to-head against PadicCoding.jl — where each coder wins

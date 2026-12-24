@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A duet of e and π</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root { --bg: #f2f5f7; --surface: #fff; --ink: #15202b; --muted: #5a6876; --line: #d3dbe2; --accent: #c98400; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e141a; --surface: #161f28; --ink: #e5ebf0; --muted: #93a1ae; --line: #2a3642; --accent: #f0b43c; color-scheme: dark; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "IBM Plex Sans", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 40px max(16px, env(safe-area-inset-left)) 56px; display: flex; flex-direction: column; gap: 22px; }
+h1 { font: 700 32px "Space Grotesk", system-ui, sans-serif; margin: 0; }
+p { margin: 0; max-width: 68ch; color: var(--muted); }
+footer a { color: var(--accent); }
+main a { color: var(--accent); }
+audio { width: 100%; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+table { border-collapse: collapse; font: 14px ui-monospace, Menlo, monospace; }
+th, td { padding: 4px 8px; text-align: center; white-space: nowrap; }
+th { text-align: left; }
+td.bell { color: var(--accent); font-weight: 700; }
+</style>
+<main>
+  <h1>A duet of e and π</h1>
+  <p>Each partial quotient of the continued fraction is one note: 1 to 20 climb a C major pentatonic scale, and
+    anything larger rings a bell. e plays on the left, π an octave higher on the right. Headphones help.</p>
+  <audio controls preload="metadata" src="audio/duet_e_pi.wav">
+    Your browser cannot play this file: <a href="audio/duet_e_pi.wav">download it</a> instead.
+  </audio>
+  <div class="scroll">
+    <table>
+      <tr><th scope="row">e</th><td>1</td><td>2</td><td>1</td><td>1</td><td>4</td><td>1</td><td>1</td><td>6</td><td>1</td><td>1</td><td>8</td><td>1</td><td>1</td><td>10</td><td>1</td><td>1</td><td>…</td></tr>
+      <tr><th scope="row">π</th><td>7</td><td>15</td><td>1</td><td class="bell">292</td><td>1</td><td>1</td><td>1</td><td>2</td><td>1</td><td>3</td><td>1</td><td>14</td><td>2</td><td>1</td><td>1</td><td>2</td><td>…</td></tr>
+    </table>
+  </div>
+  <p>e follows Euler's pattern, so every third note climbs until the bells take over. π has no known pattern;
+    its 292 tolls on the fourth note.</p>
+  <footer><p><a href="audio/duet_e_pi.wav" download>Download the WAV</a> (2.2 MB, 12.6 s) · made by
+    <a href="https://github.com/ayarodionov/ContinuedFractionCoding.jl/blob/main/demos/music_demo.jl">music_demo.jl</a> ·
+    <a href="./">Animations</a></p></footer>
+</main>
