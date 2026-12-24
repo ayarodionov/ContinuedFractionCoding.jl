@@ -14,7 +14,7 @@ rates are in bits per symbol.
 | Gauss–Kuzmin (unbounded alphabet) | 3.39 | **3.44** | 10.79 |
 | Skewed 16-symbol | 2.91 | 3.15 | **2.91** |
 | Uniform 1..8 | 3.00 | 4.09 | **3.00** |
-| Text bytes (PadicCoding README) | 5.06 | 12.58 | **5.10** |
+| Text bytes (PadicCoding README) | 5.04 | 12.59 | **5.08** |
 | Partial quotients of π | 3.36 | **3.41** | 5.72 |
 
 ## Model-based vs fixed
