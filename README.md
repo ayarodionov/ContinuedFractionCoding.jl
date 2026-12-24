@@ -219,20 +219,21 @@ julia --project demos/planck_demo.jl
 julia --project demos/constants_demo.jl
 julia --project demos/ternary_demo.jl
 julia --project demos/music_demo.jl
+julia --project demos/planets_demo.jl
 ```
 
 ## Music
 
 `music_demo.jl` turns continued fractions into sound: the golden ratio, √7,
-e, π, Planck's h and ħ, plus a stereo duet of e and π.
-**[▶ Play them all in the browser](https://ayarodionov.github.io/ContinuedFractionCoding.jl/duet.html)**
-(saved in `docs/audio/`), or make the files yourself:
+e, π, π + e, Planck's h and ħ, plus a stereo duet of e and π.
+**[▶ Play them in the browser](https://ayarodionov.github.io/ContinuedFractionCoding.jl/duet.html)**
+(all but π + e; saved in `docs/audio/`), or make the files yourself:
 
 ```
 julia --project demos/music_demo.jl
 ```
 
-This writes 28 WAV files to `demos/music/`, which git ignores: four versions
+This writes 32 WAV files to `demos/music/`, which git ignores: four versions
 of each tune.
 
 | File | What you hear |
@@ -245,9 +246,26 @@ of each tune.
 The structure of each number becomes audible. The golden ratio repeats one
 note, and its polyrhythms are ratios of Fibonacci numbers: 3:2, 5:3, 8:5. √7
 loops a four-note riff. e climbs steadily into bells. π wanders until 292
-tolls on the fourth note, and its polyrhythm gets only as far as 22:7.
+tolls on the fourth note, and its polyrhythm gets only as far as 22:7. π + e
+wanders too, and since nobody has proved it irrational, its tune might even end.
 Planck's h is a tune of 15 notes that simply ends, while ħ would play on
 forever.
+
+`planets_demo.jl` plays the solar system the same way. Each planet's year is
+divided by the year of the next planet in, using the
+[NASA fact sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/), and the
+seven ratios are played in turn from Venus : Mercury to Neptune : Uranus:
+
+```
+julia --project demos/planets_demo.jl
+```
+
+The convergents are the near-resonances astronomers know. Earth : Venus starts
+1, 1, 1, 1 like the golden ratio and reaches 13:8. Saturn : Jupiter is close to
+5:2, so a large quotient, 13, follows. Neptune : Uranus is close to 2:1, and
+the quotient after that, 24, rings a bell. The periods are known only to 0.001
+day, so the demo plays just the 5 to 7 quotients per ratio that rounding cannot
+change.
 
 ## Notes
 

@@ -212,6 +212,8 @@ const TUNES = [
     ("sqrt7", "sqrt(7): periodic, a four-note riff", sqrt(big(7))),
     ("e", "e: Euler's pattern, a steady climb into bells", exp(big(1))),
     ("pi", "pi: noise, with 292 tolling near the start", BigFloat(pi)),
+    ("pi_plus_e", "pi + e: nobody has proved it irrational, so the tune might end",
+     BigFloat(pi) + exp(big(1))),
     ("planck", "Planck's h = 6.62607015e-34 J*s: a finite tune (mantissa only)",
      662607015 // big(10)^8),
     ("hbar", "hbar = h/2pi = 1.054571817...e-34 J*s: pi makes it endless again",
