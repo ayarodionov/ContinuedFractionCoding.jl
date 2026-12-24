@@ -21,6 +21,15 @@ th { text-align: left; }
 h2 { font: 700 20px "Space Grotesk", system-ui, sans-serif; margin: 0; }
 section { display: flex; flex-direction: column; gap: 12px; }
 td.bell { color: var(--accent); font-weight: 700; }
+h3 { font: 700 17px "Space Grotesk", system-ui, sans-serif; margin: 0; }
+.solos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 18px; }
+.solo { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.solo audio { margin-top: auto; }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 600 14px "IBM Plex Sans", system-ui, sans-serif; padding: 6px 11px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 </style>
 <main>
   <h1>A duet of e and π</h1>
@@ -71,6 +80,48 @@ td.bell { color: var(--accent); font-weight: 700; }
     Your browser cannot play this file: <a href="audio/duet_e_pi_polyrhythm.m4a">download it</a> instead.
   </audio>
   </section>
+  <section aria-labelledby="solos">
+  <h2 id="solos">Each number alone</h2>
+  <p>The same four versions, one number at a time. Pick a version to play it.</p>
+  <div class="solos">
+    <div class="solo" role="group" aria-labelledby="solo-golden">
+      <h3 id="solo-golden">Golden ratio</h3>
+      <p>Every quotient is 1: one note, forever. The polyrhythms are ratios of Fibonacci numbers: 3:2, 5:3, 8:5.</p>
+      <div class="kinds"><button type="button" data-src="audio/golden.m4a" aria-pressed="true">Pitch</button><button type="button" data-src="audio/golden_rhythm.m4a" aria-pressed="false">Rhythm</button><button type="button" data-src="audio/golden_harmony.m4a" aria-pressed="false">Harmony</button><button type="button" data-src="audio/golden_polyrhythm.m4a" aria-pressed="false">Polyrhythm</button></div>
+      <audio controls preload="metadata" src="audio/golden.m4a" aria-labelledby="solo-golden"></audio>
+    </div>
+    <div class="solo" role="group" aria-labelledby="solo-sqrt7">
+      <h3 id="solo-sqrt7">√7</h3>
+      <p>The quotients repeat 1, 1, 1, 4, so the tune is a four-note riff.</p>
+      <div class="kinds"><button type="button" data-src="audio/sqrt7.m4a" aria-pressed="true">Pitch</button><button type="button" data-src="audio/sqrt7_rhythm.m4a" aria-pressed="false">Rhythm</button><button type="button" data-src="audio/sqrt7_harmony.m4a" aria-pressed="false">Harmony</button><button type="button" data-src="audio/sqrt7_polyrhythm.m4a" aria-pressed="false">Polyrhythm</button></div>
+      <audio controls preload="metadata" src="audio/sqrt7.m4a" aria-labelledby="solo-sqrt7"></audio>
+    </div>
+    <div class="solo" role="group" aria-labelledby="solo-e">
+      <h3 id="solo-e">e</h3>
+      <p>Euler's pattern: every third note climbs, until the bells take over.</p>
+      <div class="kinds"><button type="button" data-src="audio/e.m4a" aria-pressed="true">Pitch</button><button type="button" data-src="audio/e_rhythm.m4a" aria-pressed="false">Rhythm</button><button type="button" data-src="audio/e_harmony.m4a" aria-pressed="false">Harmony</button><button type="button" data-src="audio/e_polyrhythm.m4a" aria-pressed="false">Polyrhythm</button></div>
+      <audio controls preload="metadata" src="audio/e.m4a" aria-labelledby="solo-e"></audio>
+    </div>
+    <div class="solo" role="group" aria-labelledby="solo-pi">
+      <h3 id="solo-pi">π</h3>
+      <p>No known pattern. The 292 tolls on the fourth note, and the polyrhythm gets only as far as 22:7.</p>
+      <div class="kinds"><button type="button" data-src="audio/pi.m4a" aria-pressed="true">Pitch</button><button type="button" data-src="audio/pi_rhythm.m4a" aria-pressed="false">Rhythm</button><button type="button" data-src="audio/pi_harmony.m4a" aria-pressed="false">Harmony</button><button type="button" data-src="audio/pi_polyrhythm.m4a" aria-pressed="false">Polyrhythm</button></div>
+      <audio controls preload="metadata" src="audio/pi.m4a" aria-labelledby="solo-pi"></audio>
+    </div>
+    <div class="solo" role="group" aria-labelledby="solo-planck">
+      <h3 id="solo-planck">Planck's h</h3>
+      <p>Exact by definition since 2019, so in SI units it is a rational number: a tune of 15 notes that ends. Digits only, without the power of ten.</p>
+      <div class="kinds"><button type="button" data-src="audio/planck.m4a" aria-pressed="true">Pitch</button><button type="button" data-src="audio/planck_rhythm.m4a" aria-pressed="false">Rhythm</button><button type="button" data-src="audio/planck_harmony.m4a" aria-pressed="false">Harmony</button><button type="button" data-src="audio/planck_polyrhythm.m4a" aria-pressed="false">Polyrhythm</button></div>
+      <audio controls preload="metadata" src="audio/planck.m4a" aria-labelledby="solo-planck"></audio>
+    </div>
+    <div class="solo" role="group" aria-labelledby="solo-hbar">
+      <h3 id="solo-hbar">ħ = h/2π</h3>
+      <p>Dividing by π makes it irrational again, so the tune would never end. The harmony is a near-unison that beats harshly.</p>
+      <div class="kinds"><button type="button" data-src="audio/hbar.m4a" aria-pressed="true">Pitch</button><button type="button" data-src="audio/hbar_rhythm.m4a" aria-pressed="false">Rhythm</button><button type="button" data-src="audio/hbar_harmony.m4a" aria-pressed="false">Harmony</button><button type="button" data-src="audio/hbar_polyrhythm.m4a" aria-pressed="false">Polyrhythm</button></div>
+      <audio controls preload="metadata" src="audio/hbar.m4a" aria-labelledby="solo-hbar"></audio>
+    </div>
+  </div>
+  </section>
   <footer><p>Made by
     <a href="https://github.com/ayarodionov/ContinuedFractionCoding.jl/blob/main/demos/music_demo.jl">music_demo.jl</a> ·
     <a href="./">Animations</a></p></footer>
@@ -79,4 +130,11 @@ td.bell { color: var(--accent); font-weight: 700; }
 // starting one player pauses the others
 const players = document.querySelectorAll('audio');
 players.forEach(p => p.addEventListener('play', () => players.forEach(o => o !== p && o.pause())));
+// a version button loads its file into the card's player and starts it
+document.querySelectorAll('.kinds button').forEach(b => b.addEventListener('click', () => {
+  const card = b.closest('.solo'), player = card.querySelector('audio');
+  card.querySelectorAll('.kinds button').forEach(o => o.setAttribute('aria-pressed', o === b));
+  player.src = b.dataset.src;
+  player.play();
+}));
 </script>
