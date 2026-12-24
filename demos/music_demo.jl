@@ -11,16 +11,31 @@
 # Planck's constant h is exact by decree, hence rational: its tune ends.
 # hbar = h/2pi is irrational, thanks to pi, and plays on forever.
 #
+# Every tune comes in three more versions.  In *_rhythm.wav the quotient sets
+# the rhythm too: a is a run of a drum beats, then the drum switches
+# (high, low, high, ...), with the note struck at the start of its run.  These
+# runs are the number's path in the Stern-Brocot tree: a steps one way, then
+# turn.  Above 20 the bell rings alone for a few beats instead of a beats.
+#
+# The other two play the convergents p/q, the fractions closing in on the number:
+#   *_harmony.wav     a drone against a tone p/q times higher: the interval
+#                     jumps about, then settles on the number itself
+#   *_polyrhythm.wav  p high beats against q low ones in the same bar, for as
+#                     long as p is slow enough to count (pi stops at 22 : 7)
+#
 # There is also a duet in stereo: e on the left, pi an octave higher on the
-# right, note against note.
+# right, note against note.  (In the harmony they share the drone, and pi keeps
+# its true pitch.)
 #
 # Run with:  julia --project demos/music_demo.jl [output folder]
-# It writes one WAV file per number and one for the duet, by default into demos/music/.
+# It writes four WAV files per number and four for the duet, by default into demos/music/.
 using ContinuedFractionCoding
 using Printf
 
 const RATE = 44_100                           # samples per second
 const STEP = 0.22                             # seconds from note to note
+const PULSE = 0.11                            # seconds from beat to beat
+const BELL_PULSES = 8                         # beats a bell lasts in a rhythm
 const SCALE = (0, 2, 4, 7, 9)                 # C D E G A, in semitones
 const TOP = 20                                # largest quotient on the scale
 const NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
@@ -44,13 +59,16 @@ const PLUCK = [(1.0, 1.0), (2.0, 0.4), (3.0, 0.15), (4.0, 0.06)]
 const BELL = [(1.0, 1.0), (2.0, 0.6), (2.4, 0.5), (3.0, 0.35), (4.5, 0.25)]
 
 function add_note!(out, start, a, shift)
-    f = Float64(freq(midi(a) + shift))
     partials = isbell(a) ? BELL : PLUCK
     decay = isbell(a) ? Float64(0.5 + 0.1 * log2(a / TOP)) : 0.18
+    add_tone!(out, start, Float64(freq(midi(a) + shift)), partials, decay, 1.0)
+end
+
+function add_tone!(out, start, f, partials, decay, gain)
     for i in 0:min(round(Int, 6decay * RATE), length(out) - start)-1
         t = i / RATE
         env = min(t / 0.005, 1) * exp(-t / decay)     # 5 ms attack: no click
-        out[start+i+1] += env * sum(w * sinpi(2f * r * t) for (r, w) in partials)
+        out[start+i+1] += gain * env * sum(w * sinpi(2f * r * t) for (r, w) in partials)
     end
 end
 
@@ -63,6 +81,85 @@ function synthesize(q; shift = 0)
     fade = RATE ÷ 2                           # let the tail end in silence
     out[end-fade+1:end] .*= range(1, 0; length = fade)
     return out
+end
+
+# ---- quotient -> rhythm: runs of beats on two alternating drums ----
+const DRUM = [(1.0, 1.0)]
+const HIGH, LOW = (90, 0.03), (54, 0.06)      # MIDI note, decay; F#: off the scale
+
+pulses(a) = isbell(a) ? BELL_PULSES : Int(a)
+
+# melody plus drums; the first beat of each run is accented
+function synthesize_rhythm(q; shift = 0)
+    out = zeros(round(Int, (sum(pulses, q) * PULSE + 2) * RATE))
+    beat = 0
+    for (i, a) in enumerate(q)
+        at(b) = round(Int, b * PULSE * RATE)
+        add_note!(out, at(beat), a, shift)
+        note, decay = isodd(i) ? HIGH : LOW
+        for b in 0:(isbell(a) ? 0 : Int(a))-1
+            add_tone!(out, at(beat + b), freq(note + shift), DRUM, decay,
+                      b == 0 ? 1.0 : 0.6)
+        end
+        beat += pulses(a)
+    end
+    fade = RATE ÷ 2
+    out[end-fade+1:end] .*= range(1, 0; length = fade)
+    return out
+end
+
+# ---- convergents -> harmony: a drone and a tone p/q times higher ----
+const DRONE = 220.0                           # Hz
+const CHORD = 1.5                             # seconds per convergent
+const ORGAN = [(1.0, 1.0), (2.0, 0.5), (3.0, 0.33), (4.0, 0.25)]
+
+# a held tone from t0 to t1 seconds, with 30 ms ramps at both ends
+function add_held!(out, t0, t1, f, gain)
+    for i in round(Int, t0 * RATE):round(Int, t1 * RATE)-1
+        t = i / RATE
+        env = clamp(min(t - t0, t1 - t) / 0.03, 0, 1)
+        out[i+1] += gain * env * sum(w * sinpi(2f * r * t) for (r, w) in ORGAN)
+    end
+end
+
+function synthesize_harmony(ratios; drone = 1.0)
+    len = length(ratios) * CHORD
+    out = zeros(round(Int, len * RATE))
+    add_held!(out, 0.0, len, DRONE, drone)
+    for (i, c) in enumerate(ratios)
+        add_held!(out, (i - 1) * CHORD, i * CHORD, DRONE * Float64(c), 0.8)
+    end
+    return out
+end
+
+# ---- convergents -> polyrhythm: p beats against q in one bar ----
+const BAR = 3.0                               # seconds
+const REPEATS = 2                             # bars per convergent
+const MAX_BEATS = 24                          # more per bar is a blur
+
+countable(ratios) = filter(c -> numerator(c) <= MAX_BEATS, ratios)
+
+function synthesize_polyrhythm(ratios; shift = 0)
+    out = zeros(round(Int, (length(ratios) * REPEATS * BAR + 1) * RATE))
+    for bar in 0:length(ratios)*REPEATS-1
+        c = ratios[bar÷REPEATS+1]
+        for (n, (note, decay)) in ((numerator(c), HIGH), (denominator(c), LOW))
+            for b in 0:Int(n)-1
+                add_tone!(out, round(Int, (bar + b / n) * BAR * RATE),
+                          freq(note + shift), DRUM, decay, b == 0 ? 1.0 : 0.6)
+            end
+        end
+    end
+    return out
+end
+
+# in a duet, the voice that runs out of convergents holds its last one
+held(ratios, n) = [ratios[min(i, end)] for i in 1:n]
+
+# the shorter voice of a duet waits in silence for the longer one
+function padded(a, b)
+    n = max(length(a), length(b))
+    return [a; zeros(n - length(a))], [b; zeros(n - length(b))]
 end
 
 # scale all channels together to 90% of full volume
@@ -104,6 +201,11 @@ function quotients(x::Real, n)
     return out
 end
 
+# the first n convergents of x, starting with its integer part
+convergents(x, n) =
+    [floor(BigInt, x) + cf_value(q) for q in
+     (quotients(x, k) for k in 0:min(n - 1, length(quotients(x, n))))]
+
 setprecision(BigFloat, 2_000)                 # plenty for 48 quotients
 const TUNES = [
     ("golden", "golden ratio: always 1, one note forever", (1 + sqrt(big(5))) / 2),
@@ -116,29 +218,49 @@ const TUNES = [
      BigFloat(662607015 // big(10)^8) / (2 * BigFloat(pi))),
 ]
 
+function save(path, channels...)
+    write_wav(path, normalized(channels...)...)
+    @printf("  %s  (%.1f s)\n", path, length(channels[1]) / RATE)
+end
+
+ratio(c) = "$(numerator(c))/$(denominator(c))"
+
 function main(dir)
     mkpath(dir)
     for (file, title, x) in TUNES
         q = quotients(x, 48)
         @assert cf_decode(cf_encode(q)) == q  # each tune is also a CF message
-        path = joinpath(dir, file * ".wav")
-        samples = synthesize(q)
-        write_wav(path, normalized(samples)...)
+        c = convergents(x, 8)
         println(title)
         head, more = first(q, 16), length(q) > 16 ? " ..." : "  (the end)"
-        println("  quotients : ", join(head, " "), more)
-        println("  notes     : ", join(label.(head), " "), more)
-        @printf("  %s  (%.1f s)\n\n", path, length(samples) / RATE)
+        println("  quotients   : ", join(head, " "), more)
+        println("  notes       : ", join(label.(head), " "), more)
+        println("  convergents : ", join(ratio.(c), " "), " ...")
+        save(joinpath(dir, "$(file).wav"), synthesize(q))
+        save(joinpath(dir, "$(file)_rhythm.wav"), synthesize_rhythm(q))
+        save(joinpath(dir, "$(file)_harmony.wav"), synthesize_harmony(c))
+        save(joinpath(dir, "$(file)_polyrhythm.wav"),
+             synthesize_polyrhythm(countable(c)))
+        println()
     end
 
-    qe, qpi = quotients(exp(big(1)), 48), quotients(BigFloat(pi), 48)
-    path = joinpath(dir, "duet_e_pi.wav")
-    voices = synthesize(qe), synthesize(qpi; shift = 12)
-    write_wav(path, normalized(duet(voices...)...)...)
+    e, pi_ = exp(big(1)), BigFloat(pi)
+    qe, qpi = quotients(e, 48), quotients(pi_, 48)
+    ce, cpi = convergents(e, 8), convergents(pi_, 8)
     println("duet: e (left) and pi (right, an octave higher)")
     println("  e  : ", join(label.(qe[1:16]), " "), " ...")
     println("  pi : ", join(label.(qpi[1:16]; shift = 12), " "), " ...")
-    @printf("  %s  (%.1f s)\n", path, length(voices[1]) / RATE)
+    be, bpi = countable(ce), countable(cpi)
+    n = max(length(be), length(bpi))
+    for (kind, left, right) in (
+            ("", synthesize(qe), synthesize(qpi; shift = 12)),
+            ("_rhythm", synthesize_rhythm(qe), synthesize_rhythm(qpi; shift = 12)),
+            ("_harmony", synthesize_harmony(ce; drone = 0.5),
+             synthesize_harmony(cpi; drone = 0.5)),
+            ("_polyrhythm", synthesize_polyrhythm(held(be, n)),
+             synthesize_polyrhythm(held(bpi, n); shift = 12)))
+        save(joinpath(dir, "duet_e_pi$kind.wav"), duet(padded(left, right)...)...)
+    end
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__

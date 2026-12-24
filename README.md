@@ -203,16 +203,6 @@ a code rounds to whole digits, as Huffman coding does. With CF coding, the
 binary and ternary versions differ by a few bits per message, not per
 symbol.
 
-`music_demo.jl` lets you listen to all this. Each quotient is one note:
-1 to 20 climb a C major pentatonic scale, and anything larger rings a bell,
-deeper and longer the larger it is. The golden ratio repeats one note, √7
-loops a four-note riff, e climbs steadily into bells, and π wanders until
-292 tolls on the fourth note. Planck's h is a tune of 15 notes that simply
-ends, while ħ plays on forever. There is also a stereo duet of e and π:
-**[▶ play it in the browser](https://ayarodionov.github.io/ContinuedFractionCoding.jl/duet.html)**
-(saved as `docs/audio/duet_e_pi.wav`).
-The demo writes WAV files to `demos/music/`, which git ignores.
-
 A measured head-to-head against PadicCoding.jl — where each coder wins
 and why — is in [compare/README.md](compare/README.md)
 (`compare/compare.jl` reproduces it).
@@ -230,6 +220,34 @@ julia --project demos/constants_demo.jl
 julia --project demos/ternary_demo.jl
 julia --project demos/music_demo.jl
 ```
+
+## Music
+
+`music_demo.jl` turns continued fractions into sound: the golden ratio, √7,
+e, π, Planck's h and ħ, plus a stereo duet of e and π.
+**[▶ Play the duet in the browser](https://ayarodionov.github.io/ContinuedFractionCoding.jl/duet.html)**
+(saved as `docs/audio/duet_e_pi.wav`), or make all the files yourself:
+
+```
+julia --project demos/music_demo.jl
+```
+
+This writes 28 WAV files to `demos/music/`, which git ignores: four versions
+of each tune.
+
+| File | What you hear |
+|---|---|
+| `pi.wav` | **Pitch.** Each quotient is a note: 1 to 20 climb a C major pentatonic scale, and anything larger rings a bell, deeper and longer the larger it is. |
+| `pi_rhythm.wav` | **Rhythm.** A quotient `a` also lasts `a` drum beats, then the drum switches. Above 20 the bell rings alone. |
+| `pi_harmony.wav` | **Harmony.** Each convergent `p/q` is an interval: a tone `p/q` times higher than a steady drone. |
+| `pi_polyrhythm.wav` | **Polyrhythm.** Each convergent is `p` beats against `q` in the same bar, up to 24 beats. |
+
+The structure of each number becomes audible. The golden ratio repeats one
+note, and its polyrhythms are ratios of Fibonacci numbers: 3:2, 5:3, 8:5. √7
+loops a four-note riff. e climbs steadily into bells. π wanders until 292
+tolls on the fourth note, and its polyrhythm gets only as far as 22:7.
+Planck's h is a tune of 15 notes that simply ends, while ħ would play on
+forever.
 
 ## Notes
 
