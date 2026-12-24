@@ -18,13 +18,20 @@ audio { width: 100%; }
 table { border-collapse: collapse; font: 14px ui-monospace, Menlo, monospace; }
 th, td { padding: 4px 8px; text-align: center; white-space: nowrap; }
 th { text-align: left; }
+h2 { font: 700 20px "Space Grotesk", system-ui, sans-serif; margin: 0; }
+section { display: flex; flex-direction: column; gap: 12px; }
 td.bell { color: var(--accent); font-weight: 700; }
 </style>
 <main>
   <h1>A duet of e and π</h1>
-  <p>Each partial quotient of the continued fraction is one note: 1 to 20 climb a C major pentatonic scale, and
-    anything larger rings a bell. e plays on the left, π an octave higher on the right. Headphones help.</p>
-  <audio controls preload="metadata" src="audio/duet_e_pi.wav">
+  <p>Two numbers played from their continued fractions, in four ways. e is on the left and π on the right, so
+    headphones help. Except in the harmony, π sounds an octave higher.</p>
+  <section aria-labelledby="pitch">
+  <h2 id="pitch">Pitch</h2>
+  <p>Each partial quotient is one note: 1 to 20 climb a C major pentatonic scale, and anything larger rings a bell.
+    e follows Euler's pattern, so every third note climbs until the bells take over. π has no known pattern; its 292
+    tolls on the fourth note.</p>
+  <audio controls preload="metadata" src="audio/duet_e_pi.wav" aria-labelledby="pitch">
     Your browser cannot play this file: <a href="audio/duet_e_pi.wav">download it</a> instead.
   </audio>
   <div class="scroll">
@@ -33,9 +40,43 @@ td.bell { color: var(--accent); font-weight: 700; }
       <tr><th scope="row">π</th><td>7</td><td>15</td><td>1</td><td class="bell">292</td><td>1</td><td>1</td><td>1</td><td>2</td><td>1</td><td>3</td><td>1</td><td>14</td><td>2</td><td>1</td><td>1</td><td>2</td><td>…</td></tr>
     </table>
   </div>
-  <p>e follows Euler's pattern, so every third note climbs until the bells take over. π has no known pattern;
-    its 292 tolls on the fourth note.</p>
-  <footer><p><a href="audio/duet_e_pi.wav" download>Download the WAV</a> (2.2 MB, 12.6 s) · made by
+  </section>
+  <section aria-labelledby="rhythm">
+  <h2 id="rhythm">Rhythm</h2>
+  <p>The same notes, but a quotient <i>a</i> now lasts <i>a</i> drum beats before the drum switches. A bell rings alone
+    for eight beats. Each number keeps its own time, so the two drift in and out of step.</p>
+  <audio controls preload="metadata" src="audio/duet_e_pi_rhythm.m4a" aria-labelledby="rhythm">
+    Your browser cannot play this file: <a href="audio/duet_e_pi_rhythm.m4a">download it</a> instead.
+  </audio>
+  </section>
+  <section aria-labelledby="harmony">
+  <h2 id="harmony">Harmony</h2>
+  <p>The convergents p/q are the fractions closing in on each number. Each one is a tone p/q times higher than a shared
+    drone. The chord jumps about, then settles on e and π themselves.</p>
+  <audio controls preload="metadata" src="audio/duet_e_pi_harmony.m4a" aria-labelledby="harmony">
+    Your browser cannot play this file: <a href="audio/duet_e_pi_harmony.m4a">download it</a> instead.
+  </audio>
+  <div class="scroll">
+    <table>
+      <tr><th scope="row">e</th><td>2/1</td><td>3/1</td><td>8/3</td><td>11/4</td><td>19/7</td><td>87/32</td><td>106/39</td><td>193/71</td><td>…</td></tr>
+      <tr><th scope="row">π</th><td>3/1</td><td>22/7</td><td>333/106</td><td>355/113</td><td>103993/33102</td><td>104348/33215</td><td>208341/66317</td><td>312689/99532</td><td>…</td></tr>
+    </table>
+  </div>
+  </section>
+  <section aria-labelledby="polyrhythm">
+  <h2 id="polyrhythm">Polyrhythm</h2>
+  <p>The same convergents as beats: p high against q low in one bar, up to 24 beats. π gets only as far as 22 against 7
+    and repeats it while e goes on to 19 against 7.</p>
+  <audio controls preload="metadata" src="audio/duet_e_pi_polyrhythm.m4a" aria-labelledby="polyrhythm">
+    Your browser cannot play this file: <a href="audio/duet_e_pi_polyrhythm.m4a">download it</a> instead.
+  </audio>
+  </section>
+  <footer><p>Made by
     <a href="https://github.com/ayarodionov/ContinuedFractionCoding.jl/blob/main/demos/music_demo.jl">music_demo.jl</a> ·
     <a href="./">Animations</a></p></footer>
 </main>
+<script>
+// starting one player pauses the others
+const players = document.querySelectorAll('audio');
+players.forEach(p => p.addEventListener('play', () => players.forEach(o => o !== p && o.pause())));
+</script>
