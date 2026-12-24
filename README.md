@@ -190,6 +190,14 @@ a code rounds to whole digits, as Huffman coding does. With CF coding, the
 binary and ternary versions differ by a few bits per message, not per
 symbol.
 
+`music_demo.jl` lets you listen to all this. Each quotient is one note:
+1 to 20 climb a C major pentatonic scale, and anything larger rings a bell,
+deeper and longer the larger it is. The golden ratio repeats one note, √7
+loops a four-note riff, e climbs steadily into bells, and π wanders until
+292 tolls on the fourth note. Planck's h is a tune of 15 notes that simply
+ends, while ħ plays on forever. There is also a stereo duet of e and π.
+The demo writes WAV files to `demos/music/`, which git ignores.
+
 A measured head-to-head against PadicCoding.jl — where each coder wins
 and why — is in [compare/README.md](compare/README.md)
 (`compare/compare.jl` reproduces it).
@@ -205,6 +213,7 @@ julia --project demos/collatz_demo.jl
 julia --project demos/planck_demo.jl
 julia --project demos/constants_demo.jl
 julia --project demos/ternary_demo.jl
+julia --project demos/music_demo.jl
 ```
 
 ## Notes
