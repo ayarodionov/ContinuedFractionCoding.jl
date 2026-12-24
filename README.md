@@ -267,6 +267,18 @@ the quotient after that, 24, rings a bell. The periods are known only to 0.001
 day, so the demo plays just the 5 to 7 quotients per ratio that rounding cannot
 change.
 
+## Continued fractions for arithmetic
+
+[ApproxRationals.jl](https://github.com/ayarodionov/ApproxRationals.jl) puts
+continued fractions to a practical use: rational arithmetic whose numbers do
+not grow without limit. After every operation it expands the exact result as a
+continued fraction and stops before the denominator exceeds a chosen bound.
+The last convergent that fits, or a semiconvergent (a fraction between
+convergents) if that is closer, is the best approximation the bound allows. For
+π and denominators up to 113 that is 355/113, the convergent just before the
+quotient 292. Here the quotients carry a message, so all of them are kept;
+there the later ones are dropped as unneeded precision.
+
 ## Notes
 
 - The whole message is coded as one continued fraction with exact `BigInt`
