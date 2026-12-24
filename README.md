@@ -191,8 +191,8 @@ binary and ternary versions differ by a few bits per message, not per
 symbol.
 
 A measured head-to-head against PadicCoding.jl — where each coder wins
-and why — is in [COMPARISON.md](COMPARISON.md) (`compare.jl` reproduces
-it).
+and why — is in [compare/README.md](compare/README.md)
+(`compare/compare.jl` reproduces it).
 
 Run tests and demos with
 

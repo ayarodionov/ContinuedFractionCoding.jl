@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ayarodionov/ContinuedFractionCoding.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/ayarodionov/ContinuedFractionCoding.jl/actions/workflows/CI.yml)
 
-A head-to-head of [ContinuedFractionCoding.jl](README.md) against
+A head-to-head of [ContinuedFractionCoding.jl](../README.md) against
 [PadicCoding.jl](https://github.com/ayarodionov/PadicCoding.jl), run by
 `compare.jl` on five sources of 20,000 symbols each (5,000 for the π
 quotients). The p-adic coder uses a static model built from the message's
@@ -78,14 +78,14 @@ number-theoretic reasons, cannot offer.
 
 ## Reproducing
 
-`compare.jl` runs in the `compare/` environment, which declares
+`compare.jl` runs in the environment of this folder, which declares
 PadicCoding alongside this package. PadicCoding is not a dependency of
 ContinuedFractionCoding itself, so it lives here rather than in the
-top-level `Project.toml`.
+top-level `Project.toml`. From the root of the repository:
 
 ```
 julia --project=compare -e 'using Pkg; Pkg.develop(path=pwd()); Pkg.instantiate()'
-julia --project=compare compare.jl
+julia --project=compare compare/compare.jl
 ```
 
 The `develop` step points the environment at this checkout; it becomes
