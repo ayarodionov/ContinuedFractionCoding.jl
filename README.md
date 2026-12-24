@@ -182,6 +182,14 @@ error bar shows only 6 quotients survive the experimental uncertainty —
 h is exact by decree, π by mathematics, but α's continued fraction ends
 at the precision of experiment.
 
+`ternary_demo.jl` asks whether a ternary computer would compress better,
+since 3 is closer to e than 2 is. It would not: that argument is about
+hardware cost (radix economy, about 5% in ternary's favour), while
+compression is bounded by entropy in any base. The base matters only when
+a code rounds to whole digits, as Huffman coding does. With CF coding, the
+binary and ternary versions differ by a few bits per message, not per
+symbol.
+
 A measured head-to-head against PadicCoding.jl — where each coder wins
 and why — is in [COMPARISON.md](COMPARISON.md) (`compare.jl` reproduces
 it).
@@ -196,6 +204,7 @@ julia --project demos/e_demo.jl
 julia --project demos/collatz_demo.jl
 julia --project demos/planck_demo.jl
 julia --project demos/constants_demo.jl
+julia --project demos/ternary_demo.jl
 ```
 
 ## Notes
