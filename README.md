@@ -66,6 +66,19 @@ all ones (golden ratio)   entropy 0.000, CF rate 1.3900 bits/sym
 (The all-ones rate is `2 log2(phi) ~ 1.3885` bits/symbol — Lévy's constant
 for the slowest-converging continued fraction.)
 
+## Installing Julia
+
+You need Julia 1.10 or later. The official installer, `juliaup`, sets it up,
+and `juliaup update` updates it later:
+
+```
+curl -fsSL https://install.julialang.org | sh                 # macOS, Linux
+winget install --name Julia --id 9NJNWW8PVKMN -e -s msstore   # Windows
+```
+
+Open a new terminal and check with `julia --version`. Other options are on
+the [Julia install page](https://julialang.org/install/).
+
 ## Usage
 
 ```julia
