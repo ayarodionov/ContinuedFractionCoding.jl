@@ -228,8 +228,8 @@ julia --project demos/toys_demo.jl
 
 `music_demo.jl` turns continued fractions into sound: the golden ratio, √7,
 e, π, π + e, Planck's h and ħ, plus a stereo duet of e and π.
-**[▶ Play them in the browser](https://ayarodionov.github.io/ContinuedFractionCoding.jl/duet.html)**
-(all but π + e; saved in `docs/audio/`), or make the files yourself:
+**[▶ Play them all in the browser](https://ayarodionov.github.io/ContinuedFractionCoding.jl/duet.html)**
+(saved in `docs/audio/`), or make the files yourself:
 
 ```
 julia --project demos/music_demo.jl
