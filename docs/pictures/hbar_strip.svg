@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 60">
+<rect width="1000" height="60" fill="#101821"/>
+<rect x="0" width="5" height="60" fill="#f0b43c"/>
+<rect x="5" width="90" height="60" fill="#2fa79b"/>
+<rect x="95" width="15" height="60" fill="#f0b43c"/>
+<rect x="110" width="60" height="60" fill="#2fa79b"/>
+<rect x="170" width="20" height="60" fill="#f0b43c"/>
+<rect x="190" width="5" height="60" fill="#2fa79b"/>
+<rect x="195" width="10" height="60" fill="#f0b43c"/>
+<rect x="205" width="10" height="60" fill="#2fa79b"/>
+<rect x="215" width="95" height="60" fill="#f0b43c"/>
+<rect x="310" width="5" height="60" fill="#2fa79b"/>
+<rect x="315" width="5" height="60" fill="#f0b43c"/>
+<rect x="320" width="5" height="60" fill="#2fa79b"/>
+<rect x="325" width="10" height="60" fill="#f0b43c"/>
+<rect x="335" width="15" height="60" fill="#2fa79b"/>
+<rect x="350" width="5" height="60" fill="#f0b43c"/>
+<rect x="355" width="30" height="60" fill="#2fa79b"/>
+<rect x="385" width="5" height="60" fill="#f0b43c"/>
+<rect x="390" width="5" height="60" fill="#2fa79b"/>
+<rect x="395" width="80" height="60" fill="#f0b43c"/>
+<rect x="475" width="5" height="60" fill="#2fa79b"/>
+<rect x="480" width="50" height="60" fill="#f0b43c"/>
+<rect x="530" width="5" height="60" fill="#2fa79b"/>
+<rect x="535" width="5" height="60" fill="#f0b43c"/>
+<rect x="540" width="10" height="60" fill="#2fa79b"/>
+<rect x="550" width="20" height="60" fill="#f0b43c"/>
+<rect x="570" width="15" height="60" fill="#2fa79b"/>
+<rect x="585" width="10" height="60" fill="#f0b43c"/>
+<rect x="595" width="5" height="60" fill="#2fa79b"/>
+<rect x="600" width="15" height="60" fill="#f0b43c"/>
+<rect x="615" width="240" height="60" fill="#2fa79b"/>
+<rect x="855" width="5" height="60" fill="#f0b43c"/>
+<rect x="860" width="10" height="60" fill="#2fa79b"/>
+<rect x="870" width="5" height="60" fill="#f0b43c"/>
+<rect x="875" width="15" height="60" fill="#2fa79b"/>
+<rect x="890" width="5" height="60" fill="#f0b43c"/>
+<rect x="895" width="20" height="60" fill="#2fa79b"/>
+<rect x="915" width="5" height="60" fill="#f0b43c"/>
+<rect x="920" width="45" height="60" fill="#2fa79b"/>
+<rect x="965" width="10" height="60" fill="#f0b43c"/>
+<rect x="975" width="25" height="60" fill="#2fa79b"/>
+</svg>

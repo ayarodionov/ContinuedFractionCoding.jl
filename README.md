@@ -220,6 +220,7 @@ julia --project demos/constants_demo.jl
 julia --project demos/ternary_demo.jl
 julia --project demos/music_demo.jl
 julia --project demos/planets_demo.jl
+julia --project demos/picture_demo.jl
 ```
 
 ## Music
@@ -266,6 +267,35 @@ The convergents are the near-resonances astronomers know. Earth : Venus starts
 the quotient after that, 24, rings a bell. The periods are known only to 0.001
 day, so the demo plays just the 5 to 7 quotients per ratio that rounding cannot
 change.
+
+## Pictures
+
+`picture_demo.jl` draws the seven numbers of `music_demo.jl` in one, two and
+three dimensions.
+**[▶ See them all, with knots you can turn](https://ayarodionov.github.io/ContinuedFractionCoding.jl/pictures/)**
+
+| | Golden ratio | e | π |
+|---|---|---|---|
+| **Barcode** (1D) | <img src="docs/pictures/golden_strip.svg" alt="Golden ratio barcode: even, thin stripes" width="220"> | <img src="docs/pictures/e_strip.svg" alt="e barcode: stripes that slowly widen" width="220"> | <img src="docs/pictures/pi_strip.svg" alt="π barcode: a few stripes, then one that fills the rest" width="220"> |
+| **Squares** (2D) | <img src="docs/pictures/golden_squares.svg" alt="Golden ratio: a spiral of single squares" width="220"> | <img src="docs/pictures/e_squares.svg" alt="e: runs of 2, 1, 2, 1, 1, 4 squares" width="220"> | <img src="docs/pictures/pi_squares.svg" alt="π: 3 big squares, then 7 small ones" width="220"> |
+| **Sunflower** (2D) | <img src="docs/pictures/golden_sunflower.svg" alt="Golden ratio sunflower: evenly spread seeds" width="220"> | <img src="docs/pictures/e_sunflower.svg" alt="e sunflower: 71 curved arms" width="220"> | <img src="docs/pictures/pi_sunflower.svg" alt="π sunflower: 7 arms that turn into 113 rays" width="220"> |
+| **Knot** (3D) | <img src="docs/pictures/golden_knot.svg" alt="34/21 knot on a doughnut" width="220"> | <img src="docs/pictures/e_knot.svg" alt="19/7 knot on a doughnut" width="220"> | <img src="docs/pictures/pi_knot.svg" alt="22/7 knot on a doughnut" width="220"> |
+
+- **Barcode.** A quotient `a` is a stripe `a` units wide, then the colour
+  switches. The 292 of π swallows the rest of its strip.
+- **Squares.** Cut the biggest squares that fit off an `x`-by-1 rectangle, then
+  off what is left, and so on. The quotients count the squares of each size.
+- **Sunflower.** Each seed sits `x` turns further round than the last. The seeds
+  line up in arms, and the denominators of good fractions for `x` say how many:
+  π starts with 7 (22/7) and ends with 113 (355/113).
+- **Knot.** A convergent `p/q` winds round a doughnut, `p` times round the tube
+  and `q` times round the hole, and always closes into a single strand.
+
+To draw them yourself, into `demos/pictures/`, which git ignores:
+
+```
+julia --project demos/picture_demo.jl
+```
 
 ## Continued fractions for arithmetic
 
