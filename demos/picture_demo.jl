@@ -14,7 +14,8 @@
 #                        terms, so it is always one closed strand.  This is the
 #                        p:q bar of *_polyrhythm.wav, bent into a loop.
 #
-# index.html shows them all, with knots you can turn.
+# index.html shows them all, with knots you can turn and play: a bead runs along the
+# strand, p high notes against q low ones, tuned p/q apart.
 #
 # Run with:  julia --project demos/picture_demo.jl [output folder]
 # It writes 28 SVG files and index.html, by default into demos/pictures/.

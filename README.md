@@ -272,7 +272,7 @@ change.
 
 `picture_demo.jl` draws the seven numbers of `music_demo.jl` in one, two and
 three dimensions.
-**[▶ See them all, with knots you can turn](https://ayarodionov.github.io/ContinuedFractionCoding.jl/pictures/)**
+**[▶ See them all, with knots you can turn and play](https://ayarodionov.github.io/ContinuedFractionCoding.jl/pictures/)**
 
 | | Golden ratio | e | π |
 |---|---|---|---|
@@ -289,7 +289,9 @@ three dimensions.
   line up in arms, and the denominators of good fractions for `x` say how many:
   π starts with 7 (22/7) and ends with 113 (355/113).
 - **Knot.** A convergent `p/q` winds round a doughnut, `p` times round the tube
-  and `q` times round the hole, and always closes into a single strand.
+  and `q` times round the hole, and always closes into a single strand. On the
+  web page a bead can run along it and play it: `p` high notes against `q` low
+  ones, tuned `p/q` apart.
 
 To draw them yourself, into `demos/pictures/`, which git ignores:
 
