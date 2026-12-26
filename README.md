@@ -221,6 +221,7 @@ julia --project demos/ternary_demo.jl
 julia --project demos/music_demo.jl
 julia --project demos/planets_demo.jl
 julia --project demos/picture_demo.jl
+julia --project demos/toys_demo.jl
 ```
 
 ## Music
@@ -298,6 +299,34 @@ To draw them yourself, into `demos/pictures/`, which git ignores:
 ```
 julia --project demos/picture_demo.jl
 ```
+
+## Christmas tree toys
+
+<a href="https://ayarodionov.github.io/ContinuedFractionCoding.jl/toys/"><img src="docs/img/tree.png" alt="A Christmas tree hung with icicles, presents, baubles and knots made from continued fractions" width="360"></a>
+
+`toys_demo.jl` turns the pictures into ornaments, four for each of the seven
+numbers, and hangs them on a tree.
+**[▶ Turn the tree, and click a toy to hear its number's tune](https://ayarodionov.github.io/ContinuedFractionCoding.jl/toys/)**
+
+- **Icicle.** One bead for each of the first 16 quotients, bigger for a bigger
+  quotient. Planck's h has exactly 16, so its icicle is complete.
+- **Presents.** The squares cut from an `x`-by-1 rectangle, as gift-wrapped cubes.
+- **Bauble.** 200 seeds wound round a ball, each `x` turns after the last. Those of
+  π form 7 garlands.
+- **Knot.** A fraction `p/q` close to the number, wound round a doughnut: 22/7 for π.
+
+The tree's branches, lights and toys each sit one golden angle after the last, and
+the star on top is a pentagram, whose lines cut one another in the golden ratio.
+
+Each toy can be saved from the page as an STL file for 3D printing. To make all
+28 at once, in millimetres, into `demos/toys/`, which git ignores:
+
+```
+julia --project demos/toys_demo.jl
+```
+
+They are closed solids 6 to 11 cm tall with a loop to hang them by, but nobody
+has test-printed them yet. Expect to need supports for all but the presents.
 
 ## Continued fractions for arithmetic
 

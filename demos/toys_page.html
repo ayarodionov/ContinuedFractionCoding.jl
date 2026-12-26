@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A continued fraction Christmas tree</title>
+<style>
+:root { --bg: #0b1220; --surface: #131d2f; --ink: #eef2f6; --muted: #a3b1c2; --line: #2b3a52; --accent: #f0b43c; color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "IBM Plex Sans", system-ui, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 36px 16px 56px; display: flex; flex-direction: column; gap: 22px; }
+h1, h2 { font-family: "Space Grotesk", system-ui, sans-serif; margin: 0; line-height: 1.25; }
+h1 { font-size: 32px; margin-bottom: 10px; } h2 { font-size: 22px; }
+p { margin: 0; max-width: 68ch; color: var(--muted); }
+a { color: var(--accent); }
+.stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.toy { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 760px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+canvas { display: block; width: 100%; border-radius: 10px; background: linear-gradient(#0d1730, #16243c); touch-action: pan-y; cursor: grab; }
+#tree { aspect-ratio: 4 / 5; } #toy { aspect-ratio: 1; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: 600 14px system-ui, sans-serif; padding: 6px 11px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button:focus-visible, canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+#about { min-height: 4.7em; }
+ul { margin: 0; padding-left: 20px; color: var(--muted); max-width: 68ch; } li b { color: var(--ink); }
+</style>
+<main>
+  <header>
+    <h1>A continued fraction Christmas tree</h1>
+    <p>Seven numbers, four toys each. Click a toy on the tree to take a closer look and hear its number's tune. Drag to
+      turn the tree or the toy.</p>
+  </header>
+  <div class="stage">
+    <canvas id="tree" tabindex="0" role="img" aria-label="A Christmas tree hung with 28 toys. The buttons choose the same toys."></canvas>
+    <div class="toy">
+      <h2 id="title"></h2>
+      <canvas id="toy" tabindex="0" role="img"></canvas>
+      <div class="row" id="numbers" role="group" aria-label="Number"></div>
+      <div class="row" id="kinds" role="group" aria-label="Toy"></div>
+      <p id="about" aria-live="polite"></p>
+      <div class="row">
+        <button type="button" id="play">▶ Play its tune</button>
+        <button type="button" id="save">Save for 3D printing (STL)</button>
+      </div>
+    </div>
+  </div>
+  <ul>
+    <li><b>Icicle.</b> One bead per quotient, bigger for a bigger quotient.</li>
+    <li><b>Presents.</b> Cut the biggest squares off a rectangle as long as the number, then off what is left. Each
+      square is a present.</li>
+    <li><b>Bauble.</b> Seeds wound round a ball, each the same fraction of a turn after the last.</li>
+    <li><b>Knot.</b> A fraction p/q close to the number, wound round a doughnut in one closed strand.</li>
+    <li><b>The tree.</b> Branches, lights and toys each sit one golden angle after the last, as in a sunflower. The star
+      is a pentagram, whose lines cut one another in the golden ratio.</li>
+  </ul>
+  <p>The flat drawings behind the toys are on the
+    <a href="https://ayarodionov.github.io/ContinuedFractionCoding.jl/pictures/">pictures page</a>. Made by
+    <a href="https://github.com/ayarodionov/ContinuedFractionCoding.jl/blob/main/demos/toys_demo.jl">toys_demo.jl</a>.</p>
+</main>
+<script>
+const NUMBERS = [{{NUMBERS}}];
+const TREE = {{TREE}}, STAR = {{STAR}}, HEIGHT = {{HEIGHT}}, RADIUS = {{RADIUS}};
+const COLOURS = {   // the toy, its trimming
+  golden: ['#e9a820', '#b5202e'], sqrt7: ['#159a8b', '#f4ecd8'], e: ['#cc2230', '#f3c14b'], pi: ['#2b62d9', '#f4ecd8'],
+  pi_plus_e: ['#8d3fc7', '#f3c14b'], planck: ['#c4d0db', '#2b62d9'], hbar: ['#e4682a', '#f4ecd8'] };
+const KINDS = { icicle: 'Icicle', gifts: 'Presents', bauble: 'Bauble', knot: 'Knot' };
+const $ = id => document.getElementById(id), GOLDEN = (1 + Math.sqrt(5)) / 2, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rgb = hex => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
+
+// ---- meshes ----
+function unpack(mesh) {
+  if (mesh.points) return mesh;
+  const bytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0)).buffer;
+  mesh.points = Float32Array.from(new Int16Array(bytes(mesh.p)), v => v / 16);
+  mesh.faces = new Uint16Array(bytes(mesh.f));
+  const P = mesh.points, N = mesh.normals = new Float32Array(P.length), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < mesh.faces.length; i += 3) {
+    const [a, b, c] = mesh.faces.subarray(i, i + 3), n = normal(P, a, b, c);
+    for (const v of [a, b, c]) for (let k = 0; k < 3; k++) N[3 * v + k] += n[k];
+  }
+  P.forEach((v, i) => { lo[i % 3] = Math.min(lo[i % 3], v); hi[i % 3] = Math.max(hi[i % 3], v); });
+  mesh.middle = lo.map((v, k) => (v + hi[k]) / 2);
+  mesh.reach = Math.hypot(...lo.map((v, k) => (hi[k] - v) / 2));
+  return mesh;
+}
+function normal(P, a, b, c) {
+  const [u, v] = [b, c].map(i => [0, 1, 2].map(k => P[3 * i + k] - P[3 * a + k]));
+  return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+}
+function stl(mesh) {
+  const { points: P, faces: F } = unpack(mesh), out = new DataView(new ArrayBuffer(84 + F.length / 3 * 50));
+  out.setUint32(80, F.length / 3, true);
+  for (let i = 0, at = 84; i < F.length; i += 3, at += 50) {
+    const n = normal(P, F[i], F[i + 1], F[i + 2]), size = Math.hypot(...n) || 1;
+    n.forEach((v, k) => out.setFloat32(at + 4 * k, v / size, true));
+    for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) out.setFloat32(at + 12 + 12 * j + 4 * k, P[3 * F[i + j] + k], true);
+  }
+  return out.buffer;
+}
+
+// ---- 4 by 4 matrices, column by column ----
+const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[4 * c + r] += a[4 * k + r] * b[4 * c + k]; return o; };
+const move = (x, y, z) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+const size = s => new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1]);
+const turnY = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]); };
+const turnX = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); };
+const lens = (f, aspect, near, far) => new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
+
+// ---- drawing ----
+const VERTEX = `attribute vec3 point, normal; uniform mat4 lens, place; varying vec3 n, at; uniform float dot;
+  void main() { vec4 p = place * vec4(point, 1.); at = p.xyz; n = mat3(place) * normal; gl_Position = lens * p; gl_PointSize = dot / -p.z; }`;
+const SOLID = `precision highp float; varying vec3 n, at; uniform vec3 colour; uniform float shine, glow;
+  void main() {
+    vec3 N = normalize(n), V = normalize(-at), R = reflect(-V, N);
+    vec3 key = normalize(vec3(-.5, .8, .7)), rim = normalize(vec3(.8, .1, .3));
+    float day = max(dot(N, key), 0.) * .85 + max(dot(N, rim), 0.) * .25 + .16 + .1 * N.y;
+    float edge = pow(1. - max(dot(N, V), 0.), 3.);
+    vec3 sky = mix(vec3(.05, .07, .14), vec3(.75, .8, .95), smoothstep(-.2, .9, R.y));
+    vec3 c = colour * (day + glow) + shine * (pow(max(dot(R, key), 0.), 40.) * vec3(1., .95, .85) + sky * (.12 + .5 * edge));
+    gl_FragColor = vec4(pow(c, vec3(1. / 2.2)), 1.);
+  }`;
+const LIGHT = `precision highp float; uniform vec3 colour;
+  void main() { float r = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(colour * (exp(-5. * r * r) + step(r, .28)) * step(r, 1.), 0.); }`;
+
+function painter(canvas) {
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: true });
+  if (!gl) return null;
+  const program = fragment => {
+    const p = gl.createProgram();
+    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); gl.attachShader(p, s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    }
+    gl.bindAttribLocation(p, 0, 'point'); gl.bindAttribLocation(p, 1, 'normal'); gl.linkProgram(p);
+    return new Proxy({}, { get: (_, name) => name === 'it' ? p : gl.getUniformLocation(p, name) });
+  };
+  const solid = program(SOLID), light = program(LIGHT), stored = new Map();
+  const buffer = (target, data) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); return b; };
+  let view;
+  return {
+    start(far, toCamera) {
+      const w = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)), h = Math.round(canvas.clientHeight * Math.min(devicePixelRatio, 2));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true);
+      view = { lens: lens(3.2, w / h, far / 50, far), camera: toCamera, h };
+    },
+    solid(mesh, place, [one, two], shine, glow = 0) {
+      if (!stored.has(mesh)) {
+        unpack(mesh);
+        stored.set(mesh, [buffer(gl.ARRAY_BUFFER, mesh.points), buffer(gl.ARRAY_BUFFER, mesh.normals), buffer(gl.ELEMENT_ARRAY_BUFFER, mesh.faces)]);
+      }
+      const [points, normals, faces] = stored.get(mesh);
+      gl.useProgram(solid.it);
+      gl.uniformMatrix4fv(solid.lens, false, view.lens); gl.uniformMatrix4fv(solid.place, false, mul(view.camera, place));
+      gl.uniform1f(solid.shine, shine); gl.uniform1f(solid.glow, glow);
+      [points, normals].forEach((b, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 0, 0); });
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, faces);
+      gl.uniform3fv(solid.colour, one); gl.drawElements(gl.TRIANGLES, mesh.first, gl.UNSIGNED_SHORT, 0);
+      gl.uniform3fv(solid.colour, two); gl.drawElements(gl.TRIANGLES, mesh.faces.length - mesh.first, gl.UNSIGNED_SHORT, 2 * mesh.first);
+    },
+    lights(points, place, colour, size) {
+      if (!stored.has(points)) stored.set(points, buffer(gl.ARRAY_BUFFER, points));
+      gl.useProgram(light.it); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
+      gl.uniformMatrix4fv(light.lens, false, view.lens); gl.uniformMatrix4fv(light.place, false, mul(view.camera, place));
+      gl.uniform3fv(light.colour, colour); gl.uniform1f(light.dot, size * view.h * 1.6);
+      gl.bindBuffer(gl.ARRAY_BUFFER, stored.get(points)); gl.disableVertexAttribArray(1); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.POINTS, 0, points.length / 3);
+      gl.disable(gl.BLEND); gl.depthMask(true);
+    },
+  };
+}
+
+// ---- where things hang: one golden angle apart, evenly over the cone ----
+function onCone(n, count, from, out) {
+  const down = Math.sqrt(from + (1 - from) * (n + 0.5) / count), a = 2 * Math.PI * n * GOLDEN;
+  return [(RADIUS * down + out) * Math.cos(a), -HEIGHT * down, (RADIUS * down + out) * Math.sin(a), a];
+}
+// 4 and 7 share no factor, so counting round both at once meets each of the 28 pairs once
+const HUNG = Array.from({ length: 28 }, (_, n) => ({ number: n % 7, kind: n % 4, at: onCone(n, 28, 0.06, 34) }));
+const BULBS = ['#ffd27a', '#ff6a5a', '#7ad0ff'].map((c, i) => [rgb(c),
+  new Float32Array(Array.from({ length: 45 }, (_, n) => onCone(3 * n + i, 135, 0.01, 16).slice(0, 3)).flat())]);
+const BIG = 1.5, FAR = 2080;                  // toys are larger than life on the tree; mm to the camera
+
+let number = 3, kind = 3;                     // the knot of pi
+const paint = { tree: painter($('tree')), toy: painter($('toy')) };
+const pose = { tree: { turn: 0, tilt: 0.1 }, toy: { turn: 0.5, tilt: 0.25 } }, seen = {};
+let held = null, moving = !still, queued = false, before = 0;
+const treeCamera = () => mul(move(0, 0, -FAR), mul(turnX(pose.tree.tilt), mul(turnY(pose.tree.turn), move(0, 435, 0))));
+
+function draw(now) {
+  queued = false;
+  const step = Math.min(now - before, 50); before = now;
+  if (moving && held !== 'tree') pose.tree.turn += step * 0.00015;
+  if (moving && held !== 'toy') pose.toy.turn += step * 0.0004;
+  const ring = glow(), origin = move(0, 0, 0);
+  if (seen.tree) {
+    const p = paint.tree;
+    p.start(2 * FAR, treeCamera());
+    p.solid(TREE, origin, [rgb('#1d7a45'), rgb('#6b4427')], 0.12);
+    p.solid(STAR, origin, [rgb('#ffcf4a'), rgb('#ffcf4a')], 0.6, 0.45);
+    for (const h of HUNG) {
+      const chosen = h.number === number && h.kind === kind, sway = moving ? 0.05 * Math.sin(now / 700 + h.at[3]) : 0;
+      p.solid(NUMBERS[h.number].toys[h.kind].mesh, mul(move(...h.at.slice(0, 3)), mul(turnY(Math.PI / 2 - h.at[3]), mul(turnX(sway), size(BIG)))),
+        COLOURS[NUMBERS[h.number].file].map(rgb), 0.8, chosen ? 0.25 + ring : 0);
+    }
+    BULBS.forEach(([c, points], i) => p.lights(points, origin, c.map(v => v * (moving ? 0.75 + 0.25 * Math.sin(now / 600 + 2 * i) : 1)), 26));
+  }
+  if (seen.toy) {
+    const mesh = unpack(NUMBERS[number].toys[kind].mesh);
+    paint.toy.start(9 * mesh.reach, mul(move(0, 0, -3.35 * mesh.reach), mul(turnX(pose.toy.tilt), turnY(pose.toy.turn))));
+    paint.toy.solid(mesh, move(...mesh.middle.map(v => -v)), COLOURS[NUMBERS[number].file].map(rgb), 1, ring);
+  }
+  if ((moving || tune) && (seen.tree || seen.toy)) request();
+}
+function request() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
+
+// ---- the tune: one note per quotient, on a music box ----
+let audio = null, tune = null;
+const BEAT = 0.24;
+function play() {
+  stop();
+  audio ??= new AudioContext(); audio.resume();
+  const out = audio.createGain(), start = audio.currentTime + 0.08, notes = NUMBERS[number].notes;
+  out.gain.value = 0.5; out.connect(audio.destination);
+  notes.forEach(([midi, bell], i) => {
+    const when = start + i * BEAT, decay = bell ? 0.7 : 0.28;
+    for (const [ratio, share] of [[1, 0.5], [2, 0.12], [bell ? 2.4 : 4, 0.08]]) {
+      const osc = audio.createOscillator(), gain = audio.createGain();
+      osc.frequency.value = 440 * 2 ** ((midi + 12 - 69) / 12) * ratio;
+      gain.gain.setValueAtTime(0, when); gain.gain.linearRampToValueAtTime(share, when + 0.004);
+      gain.gain.setTargetAtTime(0, when + 0.004, decay / (ratio > 1 ? 2 : 1));
+      osc.connect(gain).connect(out); osc.start(when); osc.stop(when + 6 * decay);
+    }
+  });
+  tune = { out, start, count: notes.length, timer: setTimeout(stop, (notes.length * BEAT + 2) * 1000) };
+  $('play').textContent = '■ Stop'; request();
+}
+function stop() {
+  if (!tune) return;
+  const { out, timer } = tune; tune = null;
+  clearTimeout(timer); out.gain.setTargetAtTime(0, audio.currentTime, 0.03);
+  setTimeout(() => out.disconnect(), 250);
+  $('play').textContent = '▶ Play its tune'; request();
+}
+function glow() {                             // the toy lights up on every note
+  if (!tune) return 0;
+  const t = audio.currentTime - (audio.outputLatency || 0) - tune.start;
+  return t < 0 || t > tune.count * BEAT ? 0 : 0.7 * Math.exp(-(t % BEAT) / 0.09);
+}
+
+// ---- controls ----
+function buttons(box, labels, chosen, pick) {
+  box.replaceChildren(...labels.map((text, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', i === chosen);
+    b.onclick = () => { pick(i); box.children[i].focus(); };
+    return b;
+  }));
+}
+function choose(n, k) {
+  if (tune && n !== number) stop();
+  number = n; kind = k;
+  const { name, toys } = NUMBERS[n], title = `${name}: ${KINDS[toys[k].kind].toLowerCase()}`;
+  $('title').textContent = title; $('about').textContent = toys[k].about;
+  $('toy').setAttribute('aria-label', `${title}. ${toys[k].about}`);
+  buttons($('numbers'), NUMBERS.map(d => d.name), n, i => choose(i, kind));
+  buttons($('kinds'), toys.map(t => KINDS[t.kind]), k, i => choose(number, i));
+  request();
+}
+// the toy hanging nearest to a spot on the canvas, if it is on the near side
+function toyAt(x, y) {
+  const c = $('tree'), camera = treeCamera(), f = 3.2 * c.clientHeight / 2;
+  let best = null, near = 1e9;
+  for (const h of HUNG) {
+    const drop = unpack(NUMBERS[h.number].toys[h.kind].mesh), v = mul(camera, move(h.at[0], h.at[1] + BIG * drop.middle[1], h.at[2]));
+    if (v[14] < -FAR - 40) continue;
+    const d = Math.hypot(c.clientWidth / 2 - f * v[12] / v[14] - x, c.clientHeight / 2 + f * v[13] / v[14] - y);
+    if (d < Math.max(18, f * 75 / -v[14]) && d < near) { near = d; best = h; }
+  }
+  return best;
+}
+for (const id of ['tree', 'toy']) {
+  const canvas = $(id);
+  let last = null, far = 0;
+  canvas.onpointerdown = e => { last = [e.clientX, e.clientY]; far = 0; held = id; canvas.setPointerCapture(e.pointerId); };
+  canvas.onpointermove = e => {
+    if (!last) return;
+    const dx = e.clientX - last[0], dy = e.clientY - last[1];
+    far += Math.abs(dx) + Math.abs(dy); last = [e.clientX, e.clientY];
+    pose[id].turn += dx * 0.01; pose[id].tilt = Math.max(-1.5, Math.min(1.5, pose[id].tilt + dy * 0.01)); request();
+  };
+  canvas.onpointerup = e => {
+    if (id === 'tree' && last && far < 6) {
+      const box = canvas.getBoundingClientRect(), h = toyAt(e.clientX - box.left, e.clientY - box.top);
+      if (h) { choose(h.number, h.kind); play(); }
+    }
+    last = held = null;
+  };
+  canvas.onpointercancel = () => { last = held = null; };
+  canvas.onkeydown = e => {
+    const by = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key];
+    if (!by) return;
+    e.preventDefault(); pose[id].turn += by[0]; pose[id].tilt = Math.max(-1.5, Math.min(1.5, pose[id].tilt + by[1])); request();
+  };
+  new IntersectionObserver(es => { seen[id] = es[es.length - 1].isIntersecting && !!paint[id]; request(); }).observe(canvas);
+}
+$('play').onclick = () => tune ? stop() : play();
+$('save').onclick = () => {
+  const { file, toys } = NUMBERS[number], link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([stl(toys[kind].mesh)], { type: 'model/stl' }));
+  link.download = `${file}_${toys[kind].kind}.stl`; link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+addEventListener('resize', request);
+if (!paint.tree) $('about').after('This browser cannot draw in 3D (WebGL is off), but saving still works.');
+choose(number, kind);
+</script>
+</html>
