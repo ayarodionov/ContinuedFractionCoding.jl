@@ -129,7 +129,8 @@ td.m { font-family: var(--f-mono); font-size: 13px; }
 .legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
 .notes p { margin: 0 0 8px; max-width: 75ch; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-.capture header, .capture .controls, .capture #more { display: none; }
+footer a { color: var(--accent); }
+.capture header, .capture footer, .capture .controls, .capture #more { display: none; }
 .capture .wrap { padding-block: 12px; gap: 12px; }
 </style>
 
@@ -222,6 +223,7 @@ td.m { font-family: var(--f-mono); font-size: 13px; }
         The dashed chips show which leading bits are already settled along the way.</p>
     </div>
   </section>
+  <footer><p class="lede">Source code: <a href="https://github.com/ayarodionov/ContinuedFractionCoding.jl">ContinuedFractionCoding.jl on GitHub</a> · <a href="./">More pages</a></p></footer>
 </div>
 
 <script>
