@@ -1,7 +1,7 @@
 name = "ContinuedFractionCoding"
 uuid = "c5f02e15-c031-4772-b422-2aa5c93ee444"
 authors = ["Anatoly Rodionov <ayarodionov@gmail.com>"]
-version = "0.1.0"
+version = "0.1.1"
 
 [deps]
 Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
