@@ -15,10 +15,10 @@
 #                        p:q bar of *_polyrhythm.wav, bent into a loop.
 #
 # index.html shows them all, with knots you can turn and play: a bead runs along the
-# strand, p high notes against q low ones, tuned p/q apart.
+# strand, p notes against q, tuned p/q apart.
 #
 # Run with:  julia --project demos/picture_demo.jl [output folder]
-# It writes 28 SVG files and index.html, by default into demos/pictures/.
+# It writes 44 SVG files and index.html, by default into demos/pictures/.
 include("music_demo.jl")
 
 const GROUND = "#101821"                      # behind every picture
@@ -40,6 +40,14 @@ const CAPTIONS = [
      "The squares run out too: the last ones fill the rectangle, too small to see."),
     ("hbar", "ħ = h/2π", "The first quotient is 1 and the next is 18.",
      "Just above 1, so one square and a sliver of 18."),
+    ("fifth", "Perfect fifth", "log₂(3/2), the most harmonious interval after the octave, measured in octaves. The stripes look like chance.",
+     "1 square, 1, 2, 2, 3. Stop after a run and you get the scales: 3/5, then 7/12."),
+    ("bessel", "I₀(2)/I₁(2)", "It simply counts: 1, 2, 3, 4, 5, …",
+     "1 square, then 2, then 3, then 4."),
+    ("rabbit", "Rabbit constant", "Powers of 2 whose exponents are the Fibonacci numbers, so the stripes explode.",
+     "1 square, 2, 2, 4, 8: each run doubles and redoubles."),
+    ("leap", "Leap years", "The part of a day left over each year: 1 in 4, 7 in 29, 8 in 33, 31 in 128.",
+     "4 squares are the leap year every 4 years. The 7 slivers say that is a little too often."),
 ]
 
 r2(v) = string(round(Float64(v); digits = 2))
@@ -70,6 +78,7 @@ end
 function strip(path, q)
     io, x = IOBuffer(), 0
     for (i, a) in enumerate(stripes(q))
+        a == 0 && continue
         println(io, """<rect x="$(5x)" width="$(5a)" height="60" fill="$(INKS[isodd(i) ? 1 : 2])"/>""")
         x += a
     end
@@ -147,6 +156,10 @@ function knot_point(p, q, t)                  # t from 0 to 1
     return ring * cospi(2q * t), ring * sinpi(2q * t), TUBE * sinpi(2p * t)
 end
 
+# strands crowd round the tube as well when q > p
+crowding(p, q) = q > p ? 1.5q : p
+winds(c) = max(numerator(c), denominator(c))
+
 mix(a, b, t) = "#" * join(string(round(Int, (1 - t) * parse(Int, a[i:i+1]; base = 16) +
     t * parse(Int, b[i:i+1]; base = 16)); base = 16, pad = 2) for i in 2:2:6)
 
@@ -159,7 +172,7 @@ function knot(path, c)
         (R + 200x, R - 200 * (y * cos(tilt) + z * sin(tilt)), z * cos(tilt) - y * sin(tilt))
     end
     segments = sort!(collect(zip(points, points[2:end])); by = s -> s[1][3] + s[2][3])
-    io, width = IOBuffer(), clamp(110 / p, 2.5, 9)
+    io, width = IOBuffer(), clamp(110 / crowding(p, q), 2.5, 9)
     for (a, b) in segments
         near = clamp((a[3] + 1.3) / 2.6, 0, 1)
         d = "M$(r2(a[1])) $(r2(a[2]))L$(r2(b[1])) $(r2(b[2]))"
@@ -188,14 +201,14 @@ function pictures(dir)
     rows = map(CAPTIONS) do (file, title, stripes, cuts)
         x = TUNES[findfirst(t -> t[1] == file, TUNES)][3]
         q = expansion(x, 200)
-        knots = unique(filter(c -> numerator(c) <= MAX_PAGE_WINDS, convergents(x, 16)))
-        start = findlast(c -> numerator(c) <= MAX_WINDS, knots)
+        knots = unique(filter(c -> numerator(c) > 0 && winds(c) <= MAX_PAGE_WINDS, convergents(x, 16)))
+        start = findlast(c -> winds(c) <= MAX_WINDS, knots)
         strip(joinpath(dir, "$(file)_strip.svg"), q)
         squares_picture(joinpath(dir, "$(file)_squares.svg"), x, q)
         sunflower(joinpath(dir, "$(file)_sunflower.svg"), x)
         knot(joinpath(dir, "$(file)_knot.svg"), knots[start])
         shown = join(q[1:min(end, 14)], " ") * (length(q) > 14 ? " …" : "")
-        @printf("%-13s %s\n              %d arms, knots %s\n", title, shown, arms(x),
+        @printf("%-16s %s\n                 %d arms, knots %s\n", title, shown, arms(x),
                 join(ratio.(knots), " "))
         (; file, name = title, stripes, cuts, quotients = shown, arms = arms(x), knots, start)
     end

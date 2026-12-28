@@ -26,7 +26,7 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
 <main>
   <header>
     <h1>Looking at continued fractions</h1>
-    <p>Seven numbers drawn from their quotients, in one, two and three dimensions.</p>
+    <p>Eleven numbers drawn from their quotients, in one, two and three dimensions.</p>
   </header>
 
   <section>
@@ -58,8 +58,8 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
     <h2>Three dimensions: knots</h2>
     <p>Wind a string round a doughnut: p times round the tube while it goes q times round the hole. Each convergent p/q
       closes into a single strand. Drag the knot to turn it, or use the arrow keys.</p>
-    <p>Press play and a bead runs along the strand. It sounds a high note each time it has gone round the tube and a low
-      one each time it has gone round the hole: p notes against q. The high note is tuned p/q times above the low one.</p>
+    <p>Press play and a bead runs along the strand. It sounds one note each time it has gone round the tube and
+      another each time it has gone round the hole: p notes against q. The two are tuned p/q apart, the busier one higher.</p>
     <div class="row" id="numbers" role="group" aria-label="Number"></div>
     <div class="row" id="knots" role="group" aria-label="Convergent"></div>
     <div class="row"><button type="button" id="play">▶ Play this knot</button></div>
@@ -91,9 +91,9 @@ function buttons(box, labels, chosen, pick) {
   }));
 }
 
-// ---- sound: one lap of the bead is one bar, p high notes against q low ones ----
-const LOW = 220, BAR = 3, MAX_RATE = 8;       // Hz, seconds, high notes per second
-let audio = null, tune = null;                // tune: { p, q, lap, start, next: [high, low], timer }
+// ---- sound: one lap of the bead is one bar, p notes against q ----
+const LOW = 220, BAR = 3, MAX_RATE = 8;       // Hz, seconds, notes per second
+let audio = null, tune = null;                // tune: { p, q, lap, start, next: [tube, hole], timer }
 
 function pluck(ctx, out, when, freq, decay, loud) {
   const gain = ctx.createGain();
@@ -111,7 +111,7 @@ function pluck(ctx, out, when, freq, decay, loud) {
 
 // queue every note that falls due before the given time; the first of each lap is accented
 function queue(ctx, out, t, until) {
-  [[t.p, LOW * t.p / t.q, 0.10, 0.22], [t.q, LOW, 0.25, 0.3]].forEach(([count, freq, decay, loud], voice) => {
+  [[t.p, LOW * Math.max(1, t.p / t.q), 0.10, 0.22], [t.q, LOW * Math.max(1, t.q / t.p), t.q > t.p ? 0.10 : 0.25, 0.3]].forEach(([count, freq, decay, loud], voice) => {
     for (;;) {
       const n = t.next[voice], when = t.start + n / count * t.lap;
       if (when >= until) break;
@@ -121,7 +121,7 @@ function queue(ctx, out, t, until) {
   });
 }
 
-function newTune(p, q, start) { return { p, q, start, lap: Math.max(BAR, p / MAX_RATE), next: [0, 0] }; }
+function newTune(p, q, start) { return { p, q, start, lap: Math.max(BAR, Math.max(p, q) / MAX_RATE), next: [0, 0] }; }
 
 function stop() {
   if (!tune) return;
@@ -161,12 +161,12 @@ function choose() {
   const d = DATA[number], [p, q] = d.knots[which];
   buttons($('numbers'), DATA.map(d => d.name), number, i => { number = i; which = DATA[i].start; choose(); });
   buttons($('knots'), d.knots.map(k => k.join('/')), which, i => { which = i; choose(); });
-  const n = Math.max(p, q, 8) * (p > 100 ? 14 : 28);
+  const n = Math.max(p, q, 8) * (Math.max(p, q) > 100 ? 14 : 28);
   points = Array.from({ length: n + 1 }, (_, i) => {
     const a = 2 * Math.PI * p * i / n, b = 2 * Math.PI * q * i / n, r = 1 + TUBE * Math.cos(a);
     return [r * Math.cos(b), r * Math.sin(b), TUBE * Math.sin(a)];
   });
-  width = Math.min(9, Math.max(1.2, 110 / p));
+  width = Math.min(9, Math.max(1.2, 110 / (q > p ? 1.5 * q : p)));
   const times = k => k === 1 ? 'once' : k === 2 ? 'twice' : k + ' times';
   const text = `${d.name} ≈ ${p}/${q}: ${times(p)} round the tube, ${times(q)} round the hole.`;
   $('about').textContent = text;

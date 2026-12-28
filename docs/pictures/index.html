@@ -26,7 +26,7 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
 <main>
   <header>
     <h1>Looking at continued fractions</h1>
-    <p>Seven numbers drawn from their quotients, in one, two and three dimensions.</p>
+    <p>Eleven numbers drawn from their quotients, in one, two and three dimensions.</p>
   </header>
 
   <section>
@@ -40,6 +40,10 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
 <figure><img src="pi_plus_e_strip.svg" alt="π + e: barcode"><figcaption><b>π + e</b> 5 1 6 7 3 21 2 1 2 2 1 1 2 3 …<br>No pattern anyone knows. The widest early stripe is 21.</figcaption></figure>
 <figure><img src="planck_strip.svg" alt="Planck's h: barcode"><figcaption><b>Planck's h</b> 6 1 1 1 2 14 4 2 3 20 1 2 2 5 …<br>Exactly 6.62607015, a fraction, so its stripes run out.</figcaption></figure>
 <figure><img src="hbar_strip.svg" alt="ħ = h/2π: barcode"><figcaption><b>ħ = h/2π</b> 1 18 3 12 4 1 2 2 19 1 1 1 2 3 …<br>The first quotient is 1 and the next is 18.</figcaption></figure>
+<figure><img src="fifth_strip.svg" alt="Perfect fifth: barcode"><figcaption><b>Perfect fifth</b> 0 1 1 2 2 3 1 5 2 23 2 2 1 1 …<br>log₂(3/2), the most harmonious interval after the octave, measured in octaves. The stripes look like chance.</figcaption></figure>
+<figure><img src="bessel_strip.svg" alt="I₀(2)/I₁(2): barcode"><figcaption><b>I₀(2)/I₁(2)</b> 1 2 3 4 5 6 7 8 9 10 11 12 13 14 …<br>It simply counts: 1, 2, 3, 4, 5, …</figcaption></figure>
+<figure><img src="rabbit_strip.svg" alt="Rabbit constant: barcode"><figcaption><b>Rabbit constant</b> 0 1 2 2 4 8 32 256 8192 2097152 17179869184<br>Powers of 2 whose exponents are the Fibonacci numbers, so the stripes explode.</figcaption></figure>
+<figure><img src="leap_strip.svg" alt="Leap years: barcode"><figcaption><b>Leap years</b> 0 4 7 1 3<br>The part of a day left over each year: 1 in 4, 7 in 29, 8 in 33, 31 in 128.</figcaption></figure>
   </section>
 
   <section>
@@ -54,6 +58,10 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
 <figure><img src="pi_plus_e_squares.svg" alt="π + e: squares"><figcaption><b>π + e</b> 5 squares, 1, then 6.</figcaption></figure>
 <figure><img src="planck_squares.svg" alt="Planck's h: squares"><figcaption><b>Planck's h</b> The squares run out too: the last ones fill the rectangle, too small to see.</figcaption></figure>
 <figure><img src="hbar_squares.svg" alt="ħ = h/2π: squares"><figcaption><b>ħ = h/2π</b> Just above 1, so one square and a sliver of 18.</figcaption></figure>
+<figure><img src="fifth_squares.svg" alt="Perfect fifth: squares"><figcaption><b>Perfect fifth</b> 1 square, 1, 2, 2, 3. Stop after a run and you get the scales: 3/5, then 7/12.</figcaption></figure>
+<figure><img src="bessel_squares.svg" alt="I₀(2)/I₁(2): squares"><figcaption><b>I₀(2)/I₁(2)</b> 1 square, then 2, then 3, then 4.</figcaption></figure>
+<figure><img src="rabbit_squares.svg" alt="Rabbit constant: squares"><figcaption><b>Rabbit constant</b> 1 square, 2, 2, 4, 8: each run doubles and redoubles.</figcaption></figure>
+<figure><img src="leap_squares.svg" alt="Leap years: squares"><figcaption><b>Leap years</b> 4 squares are the leap year every 4 years. The 7 slivers say that is a little too often.</figcaption></figure>
     </div>
   </section>
 
@@ -69,6 +77,10 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
 <figure><img src="pi_plus_e_sunflower.svg" alt="π + e: sunflower"><figcaption><b>π + e</b> 50 arms at the rim</figcaption></figure>
 <figure><img src="planck_sunflower.svg" alt="Planck's h: sunflower"><figcaption><b>Planck's h</b> 115 arms at the rim</figcaption></figure>
 <figure><img src="hbar_sunflower.svg" alt="ħ = h/2π: sunflower"><figcaption><b>ħ = h/2π</b> 55 arms at the rim</figcaption></figure>
+<figure><img src="fifth_sunflower.svg" alt="Perfect fifth: sunflower"><figcaption><b>Perfect fifth</b> 53 arms at the rim</figcaption></figure>
+<figure><img src="bessel_sunflower.svg" alt="I₀(2)/I₁(2): sunflower"><figcaption><b>I₀(2)/I₁(2)</b> 30 arms at the rim</figcaption></figure>
+<figure><img src="rabbit_sunflower.svg" alt="Rabbit constant: sunflower"><figcaption><b>Rabbit constant</b> 31 arms at the rim</figcaption></figure>
+<figure><img src="leap_sunflower.svg" alt="Leap years: sunflower"><figcaption><b>Leap years</b> 128 arms at the rim</figcaption></figure>
     </div>
   </section>
 
@@ -76,8 +88,8 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
     <h2>Three dimensions: knots</h2>
     <p>Wind a string round a doughnut: p times round the tube while it goes q times round the hole. Each convergent p/q
       closes into a single strand. Drag the knot to turn it, or use the arrow keys.</p>
-    <p>Press play and a bead runs along the strand. It sounds a high note each time it has gone round the tube and a low
-      one each time it has gone round the hole: p notes against q. The high note is tuned p/q times above the low one.</p>
+    <p>Press play and a bead runs along the strand. It sounds one note each time it has gone round the tube and
+      another each time it has gone round the hole: p notes against q. The two are tuned p/q apart, the busier one higher.</p>
     <div class="row" id="numbers" role="group" aria-label="Number"></div>
     <div class="row" id="knots" role="group" aria-label="Convergent"></div>
     <div class="row"><button type="button" id="play">▶ Play this knot</button></div>
@@ -93,7 +105,7 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
   </footer>
 </main>
 <script>
-const DATA = [{name:"Golden ratio",knots:[[1,1],[2,1],[3,2],[5,3],[8,5],[13,8],[21,13],[34,21],[55,34],[89,55],[144,89],[233,144],[377,233]],start:7},{name:"√7",knots:[[2,1],[3,1],[5,2],[8,3],[37,14],[45,17],[82,31],[127,48]],start:4},{name:"e",knots:[[2,1],[3,1],[8,3],[11,4],[19,7],[87,32],[106,39],[193,71]],start:4},{name:"π",knots:[[3,1],[22,7],[333,106],[355,113]],start:1},{name:"π + e",knots:[[5,1],[6,1],[41,7],[293,50]],start:2},{name:"Planck's h",knots:[[6,1],[7,1],[13,2],[20,3],[53,8]],start:3},{name:"ħ = h/2π",knots:[[1,1],[19,18],[58,55]],start:1}], TUBE = 0.42, GROUND = [16, 24, 33], INK = [240, 180, 60], TRAIL = [94, 214, 200];
+const DATA = [{name:"Golden ratio",knots:[[1,1],[2,1],[3,2],[5,3],[8,5],[13,8],[21,13],[34,21],[55,34],[89,55],[144,89],[233,144],[377,233]],start:7},{name:"√7",knots:[[2,1],[3,1],[5,2],[8,3],[37,14],[45,17],[82,31],[127,48]],start:4},{name:"e",knots:[[2,1],[3,1],[8,3],[11,4],[19,7],[87,32],[106,39],[193,71]],start:4},{name:"π",knots:[[3,1],[22,7],[333,106],[355,113]],start:1},{name:"π + e",knots:[[5,1],[6,1],[41,7],[293,50]],start:2},{name:"Planck's h",knots:[[6,1],[7,1],[13,2],[20,3],[53,8]],start:3},{name:"ħ = h/2π",knots:[[1,1],[19,18],[58,55]],start:1},{name:"Perfect fifth",knots:[[1,1],[1,2],[3,5],[7,12],[24,41],[31,53],[179,306]],start:4},{name:"I₀(2)/I₁(2)",knots:[[1,1],[3,2],[10,7],[43,30],[225,157]],start:2},{name:"Rabbit constant",knots:[[1,1],[2,3],[5,7],[22,31],[181,255]],start:3},{name:"Leap years",knots:[[1,4],[7,29],[8,33],[31,128]],start:2}], TUBE = 0.42, GROUND = [16, 24, 33], INK = [240, 180, 60], TRAIL = [94, 214, 200];
 const $ = id => document.getElementById(id), canvas = $('view'), ctx = canvas.getContext('2d');
 let number = DATA.findIndex(d => d.name === 'π'), which = DATA[number].start, points = [], width = 5;
 let tilt = 0.95, spin = 0, dragging = null, visible = false, queued = false, last = 0;
@@ -109,9 +121,9 @@ function buttons(box, labels, chosen, pick) {
   }));
 }
 
-// ---- sound: one lap of the bead is one bar, p high notes against q low ones ----
-const LOW = 220, BAR = 3, MAX_RATE = 8;       // Hz, seconds, high notes per second
-let audio = null, tune = null;                // tune: { p, q, lap, start, next: [high, low], timer }
+// ---- sound: one lap of the bead is one bar, p notes against q ----
+const LOW = 220, BAR = 3, MAX_RATE = 8;       // Hz, seconds, notes per second
+let audio = null, tune = null;                // tune: { p, q, lap, start, next: [tube, hole], timer }
 
 function pluck(ctx, out, when, freq, decay, loud) {
   const gain = ctx.createGain();
@@ -129,7 +141,7 @@ function pluck(ctx, out, when, freq, decay, loud) {
 
 // queue every note that falls due before the given time; the first of each lap is accented
 function queue(ctx, out, t, until) {
-  [[t.p, LOW * t.p / t.q, 0.10, 0.22], [t.q, LOW, 0.25, 0.3]].forEach(([count, freq, decay, loud], voice) => {
+  [[t.p, LOW * Math.max(1, t.p / t.q), 0.10, 0.22], [t.q, LOW * Math.max(1, t.q / t.p), t.q > t.p ? 0.10 : 0.25, 0.3]].forEach(([count, freq, decay, loud], voice) => {
     for (;;) {
       const n = t.next[voice], when = t.start + n / count * t.lap;
       if (when >= until) break;
@@ -139,7 +151,7 @@ function queue(ctx, out, t, until) {
   });
 }
 
-function newTune(p, q, start) { return { p, q, start, lap: Math.max(BAR, p / MAX_RATE), next: [0, 0] }; }
+function newTune(p, q, start) { return { p, q, start, lap: Math.max(BAR, Math.max(p, q) / MAX_RATE), next: [0, 0] }; }
 
 function stop() {
   if (!tune) return;
@@ -179,12 +191,12 @@ function choose() {
   const d = DATA[number], [p, q] = d.knots[which];
   buttons($('numbers'), DATA.map(d => d.name), number, i => { number = i; which = DATA[i].start; choose(); });
   buttons($('knots'), d.knots.map(k => k.join('/')), which, i => { which = i; choose(); });
-  const n = Math.max(p, q, 8) * (p > 100 ? 14 : 28);
+  const n = Math.max(p, q, 8) * (Math.max(p, q) > 100 ? 14 : 28);
   points = Array.from({ length: n + 1 }, (_, i) => {
     const a = 2 * Math.PI * p * i / n, b = 2 * Math.PI * q * i / n, r = 1 + TUBE * Math.cos(a);
     return [r * Math.cos(b), r * Math.sin(b), TUBE * Math.sin(a)];
   });
-  width = Math.min(9, Math.max(1.2, 110 / p));
+  width = Math.min(9, Math.max(1.2, 110 / (q > p ? 1.5 * q : p)));
   const times = k => k === 1 ? 'once' : k === 2 ? 'twice' : k + ' times';
   const text = `${d.name} ≈ ${p}/${q}: ${times(p)} round the tube, ${times(q)} round the hole.`;
   $('about').textContent = text;

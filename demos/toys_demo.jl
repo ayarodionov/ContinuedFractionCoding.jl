@@ -1,8 +1,8 @@
 # Fun: hang continued fractions on a Christmas tree.  The pictures of picture_demo.jl
-# become ornaments you can print in 3D, four toys for each of the seven numbers.
+# become ornaments you can print in 3D, four toys for each of the eleven numbers.
 #
-#   *_icicle.stl  The barcode, turned on a lathe: 16 beads, one per quotient, integer
-#                 part first.  The larger the quotient the bigger the bead (it grows
+#   *_icicle.stl  The barcode, turned on a lathe: up to 16 beads, one per quotient,
+#                 integer part first.  The larger the quotient the bigger the bead (it grows
 #                 with the logarithm, or the 292 of pi would be all there is).
 #   *_gifts.stl   The squares of Euclid's algorithm as presents: a cube for each.
 #   *_bauble.stl  The sunflower, wrapped round a ball: each seed x turns further on.
@@ -12,7 +12,7 @@
 # On top is a pentagram, whose points are golden ratios.
 #
 # Run with:  julia --project demos/toys_demo.jl [output folder]
-# It writes 28 STL files (in millimetres) and index.html, by default into demos/toys/.
+# It writes 44 STL files (in millimetres) and index.html, by default into demos/toys/.
 include("picture_demo.jl")
 using Base64
 
@@ -131,8 +131,11 @@ function icicle(q)
     hang(lathe!(Solid(), profile, 20; colour = k -> 2 - mod(bead[k], 2)), (0.0, 0.0, 0.0))
 end
 
+# mm per unit: as long or as wide as fits the tree
+gift_scale(x) = x < 1 ? 70.0 : min(80 / Float64(x), 45)
+
 function gifts(x, q)
-    s, scale = Solid(), min(80 / Float64(x), 45)
+    s, scale = Solid(), gift_scale(x)
     for (left, top, side, _) in squares(x, q, 2 / scale)
         a = side * scale
         lo = ((top - 0.5) * scale, -left * scale - a, 0.0)
@@ -143,7 +146,7 @@ function gifts(x, q)
         box!(s, (mid[1] - w, lo[2] - up, 0.0), (mid[1] + w, hi[2] + up, a + up); colour = 2)
         box!(s, (lo[1] - up, mid[2] - w, 0.0), (hi[1] + up, mid[2] + w, a + up); colour = 2)
     end
-    return hang(s, (0.0, 0.6, scale / 2))
+    return hang(s, (0.0, 0.6, scale * min(1, Float64(x)) / 2))
 end
 
 const BAUBLE_SEEDS = 200
@@ -159,12 +162,12 @@ function bauble(x)
     return hang(s, (0.0, R + 4, 0.0))
 end
 
-# the convergent that winds round the tube closest to 20 times
-toy_ratio(x) = argmin(c -> abs(log(numerator(c) / 20)), convergents(x, 10))
+# the convergent that winds closest to 20 times, round the tube or the hole
+toy_ratio(x) = argmin(c -> abs(log(winds(c) / 20)), filter(c -> numerator(c) > 0, convergents(x, 10)))
 
 function knot_toy(c)
     p, q = Int(numerator(c)), Int(denominator(c))
-    s, R, n = Solid(), 25.0, 18 * max(p, q)
+    s, R, n = Solid(), 25.0, (q > p ? 40q : 18p)
     path, normals = Point[], Point[]
     for i in 0:n-1
         x, y, z = knot_point(p, q, i / n)
@@ -173,7 +176,7 @@ function knot_toy(c)
         push!(path, R .* (-y, x, z))          # a quarter turn: the strand starts at the top
         push!(normals, (-out[2], out[1], out[3]))
     end
-    r = clamp(32 / p, 1.1, 2.0)
+    r = clamp(32 / crowding(p, q), 1.1, 2.0)
     tube!(s, path, normals, r, 7)
     return hang(s, (0.0, R * (1 + TUBE) + r, 0.0))
 end
@@ -237,6 +240,8 @@ function packed(s)
            "\",first:", 3length(s.faces[1]), "}")
 end
 
+const COUNT = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+               "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen"]
 counted(q) = join((string(a) for a in q), ", ")
 
 function toys(dir)
@@ -245,10 +250,12 @@ function toys(dir)
     for (file, title, _, _) in CAPTIONS
         x = TUNES[findfirst(t -> t[1] == file, TUNES)][3]
         q, c = expansion(x, 200), toy_ratio(x)
-        cubes = squares(x, q, 2 / min(80 / Float64(x), 45))
-        runs = [count(s -> s[4] == i, cubes) for i in 1:Int(cubes[end][4])]
+        beads = first(filter(>(0), q), BEADS)     # no bead for an integer part of 0
+        rest = length(q) > BEADS || file == "rabbit" ? " and so on" : ", and that is all of them"
+        cubes = squares(x, q, 2 / gift_scale(x))
+        runs = filter(>(0), [count(s -> s[4] == i, cubes) for i in 1:Int(cubes[end][4])])
         made = [
-            ("icicle", icicle(q), "Sixteen beads, one per quotient: $(counted(first(q, BEADS)))$(length(q) > BEADS ? " and so on" : ", and that is all of them")."),
+            ("icicle", icicle(beads), "$(COUNT[length(beads)]) beads, one per quotient: $(counted(beads))$rest."),
             ("gifts", gifts(x, q), "Runs of $(counted(runs)) presents, each run cut from what the last one left over."),
             ("bauble", bauble(x), "$BAUBLE_SEEDS seeds, each $(@sprintf("%.4f", Float64(x))) turns after the last."),
             ("knot", knot_toy(c), "One strand, $(numerator(c)) times round the tube and $(denominator(c)) times round the hole: $(ratio(c))."),
@@ -256,7 +263,7 @@ function toys(dir)
         for (kind, s, _) in made
             write_stl(joinpath(dir, "$(file)_$kind.stl"), s)
         end
-        println(rpad(title, 13), join(("$kind $(sum(length, s.faces)) faces" for (kind, s, _) in made), ", "),
+        println(rpad(title, 17), join(("$kind $(sum(length, s.faces)) faces" for (kind, s, _) in made), ", "),
                 ", knot is ", ratio(c))
         notes = [(midi(a), isbell(a) ? 1 : 0) for a in quotients(x, 16)]
         push!(rows, """{file:"$file",name:"$title",notes:[$(join(("[$m,$b]" for (m, b) in notes), ","))],toys:[

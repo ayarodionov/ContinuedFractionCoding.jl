@@ -10,6 +10,9 @@
 # note, sqrt(7) loops a riff, e climbs, and pi babbles until 292 tolls.
 # Planck's constant h is exact by decree, hence rational: its tune ends.
 # hbar = h/2pi is irrational, thanks to pi, and plays on forever.
+# The perfect fifth, log2(3/2) octaves, explains the scale all this is played on;
+# I0(2)/I1(2) just counts up; the rabbit constant sinks through powers of two; and
+# the fraction of a leap day in each year is a calendar four notes long.
 #
 # Every tune comes in three more versions.  In *_rhythm.wav the quotient sets
 # the rhythm too: a is a run of a drum beats, then the drum switches
@@ -60,7 +63,7 @@ const BELL = [(1.0, 1.0), (2.0, 0.6), (2.4, 0.5), (3.0, 0.35), (4.5, 0.25)]
 
 function add_note!(out, start, a, shift)
     partials = isbell(a) ? BELL : PLUCK
-    decay = isbell(a) ? Float64(0.5 + 0.1 * log2(a / TOP)) : 0.18
+    decay = isbell(a) ? min(Float64(0.5 + 0.1 * log2(a / TOP)), 2.5) : 0.18
     add_tone!(out, start, Float64(freq(midi(a) + shift)), partials, decay, 1.0)
 end
 
@@ -136,8 +139,10 @@ end
 const BAR = 3.0                               # seconds
 const REPEATS = 2                             # bars per convergent
 const MAX_BEATS = 24                          # more per bar is a blur
+const MAX_LOW_BEATS = 33                      # room for a calendar: 8 leap years in 33
 
-countable(ratios) = filter(c -> numerator(c) <= MAX_BEATS, ratios)
+countable(ratios) =
+    filter(c -> 0 < numerator(c) <= MAX_BEATS && denominator(c) <= MAX_LOW_BEATS, ratios)
 
 function synthesize_polyrhythm(ratios; shift = 0)
     out = zeros(round(Int, (length(ratios) * REPEATS * BAR + 1) * RATE))
@@ -206,6 +211,19 @@ convergents(x, n) =
     [floor(BigInt, x) + cf_value(q) for q in
      (quotients(x, k) for k in 0:min(n - 1, length(quotients(x, n))))]
 
+# I_n(2), a modified Bessel function: its series is 1/(k! (k+n)!)
+bessel(n) = sum(1 / BigFloat(factorial(big(k)) * factorial(big(k + n))) for k in 0:250)
+
+# The rabbit constant 0.1011010110110..., binary digits that breed like Fibonacci's
+# rabbits, has the quotients 2^0, 2^1, 2^1, 2^2, 2^3, 2^5, ..., Fibonacci powers of
+# two.  We stop after ten: the 48th would have about a billion digits.
+fibonacci(n) = n < 2 ? n : fibonacci(n - 1) + fibonacci(n - 2)
+const RABBIT = cf_value([big(2)^fibonacci(n) for n in 0:9])
+
+# The year is 365.24219 days, so a calendar needs a leap day in 0.24219 of its years.
+# 31 in 128 misses that by a quarter of a second a year; the year itself is less steady.
+const LEAP = 31 // big(128)
+
 setprecision(BigFloat, 2_000)                 # plenty for 48 quotients
 const TUNES = [
     ("golden", "golden ratio: always 1, one note forever", (1 + sqrt(big(5))) / 2),
@@ -218,6 +236,11 @@ const TUNES = [
      662607015 // big(10)^8),
     ("hbar", "hbar = h/2pi = 1.054571817...e-34 J*s: pi makes it endless again",
      BigFloat(662607015 // big(10)^8) / (2 * BigFloat(pi))),
+    ("fifth", "log2(3/2), a perfect fifth in octaves: why scales have 5 or 12 notes",
+     log2(big(3) / 2)),
+    ("bessel", "I0(2)/I1(2): it simply counts, 1, 2, 3, 4, ...", bessel(0) / bessel(1)),
+    ("rabbit", "rabbit constant: powers of two with Fibonacci exponents (ten of them)", RABBIT),
+    ("leap", "leap years: 1 in 4, 7 in 29, 8 in 33, 31 in 128", LEAP),
 ]
 
 function save(path, channels...)

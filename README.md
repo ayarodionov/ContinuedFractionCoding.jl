@@ -227,7 +227,8 @@ julia --project demos/toys_demo.jl
 ## Music
 
 `music_demo.jl` turns continued fractions into sound: the golden ratio, √7,
-e, π, π + e, Planck's h and ħ, plus a stereo duet of e and π.
+e, π, π + e, Planck's h and ħ, the perfect fifth, I₀(2)/I₁(2), the rabbit constant
+and leap years, plus a stereo duet of e and π.
 **[▶ Play them all in the browser](https://ayarodionov.github.io/ContinuedFractionCoding.jl/duet.html)**
 (saved in `docs/audio/`), or make the files yourself:
 
@@ -235,7 +236,7 @@ e, π, π + e, Planck's h and ħ, plus a stereo duet of e and π.
 julia --project demos/music_demo.jl
 ```
 
-This writes 32 WAV files to `demos/music/`, which git ignores: four versions
+This writes 48 WAV files to `demos/music/`, which git ignores: four versions
 of each tune.
 
 | File | What you hear |
@@ -243,7 +244,7 @@ of each tune.
 | `pi.wav` | **Pitch.** Each quotient is a note: 1 to 20 climb a C major pentatonic scale, and anything larger rings a bell, deeper and longer the larger it is. |
 | `pi_rhythm.wav` | **Rhythm.** A quotient `a` also lasts `a` drum beats, then the drum switches. Above 20 the bell rings alone. |
 | `pi_harmony.wav` | **Harmony.** Each convergent `p/q` is an interval: a tone `p/q` times higher than a steady drone. |
-| `pi_polyrhythm.wav` | **Polyrhythm.** Each convergent is `p` beats against `q` in the same bar, up to 24 beats. |
+| `pi_polyrhythm.wav` | **Polyrhythm.** Each convergent is `p` beats against `q` in the same bar, up to 24 beats against 33. |
 
 The structure of each number becomes audible. The golden ratio repeats one
 note, and its polyrhythms are ratios of Fibonacci numbers: 3:2, 5:3, 8:5. √7
@@ -252,6 +253,19 @@ tolls on the fourth note, and its polyrhythm gets only as far as 22:7. π + e
 wanders too, and since nobody has proved it irrational, its tune might even end.
 Planck's h is a tune of 15 notes that simply ends, while ħ would play on
 forever.
+
+Four numbers have a story of their own:
+
+- **Perfect fifth**, log₂(3/2) = [0; 1, 1, 2, 2, 3, 1, 5, …], the interval measured
+  in octaves. Its convergents are the scales that fit it: 3/5 is the five-note
+  scale these tunes are played on, and 7/12 the keys of a piano.
+- **I₀(2)/I₁(2)** = [1; 2, 3, 4, 5, …], a ratio of Bessel functions that simply counts.
+- **Rabbit constant** = [0; 1, 2, 2, 4, 8, 32, 256, …], powers of 2 whose exponents are
+  the Fibonacci numbers. The demo stops after ten.
+- **Leap years**, 31/128 = [0; 4, 7, 1, 3], the part of a day left over each year. Its
+  convergents are calendars: a leap year 1 time in 4 (Julius Caesar's), 7 in 29,
+  8 in 33. 31 in 128 would be off by a quarter of a second a year; ours, 97 in
+  400, is off by 27 seconds.
 
 `planets_demo.jl` plays the solar system the same way. Each planet's year is
 divided by the year of the next planet in, using the
@@ -271,7 +285,7 @@ change.
 
 ## Pictures
 
-`picture_demo.jl` draws the seven numbers of `music_demo.jl` in one, two and
+`picture_demo.jl` draws the eleven numbers of `music_demo.jl` in one, two and
 three dimensions.
 **[▶ See them all, with knots you can turn and play](https://ayarodionov.github.io/ContinuedFractionCoding.jl/pictures/)**
 
@@ -291,8 +305,8 @@ three dimensions.
   π starts with 7 (22/7) and ends with 113 (355/113).
 - **Knot.** A convergent `p/q` winds round a doughnut, `p` times round the tube
   and `q` times round the hole, and always closes into a single strand. On the
-  web page a bead can run along it and play it: `p` high notes against `q` low
-  ones, tuned `p/q` apart.
+  web page a bead can run along it and play it: `p` notes against `q`,
+  tuned `p/q` apart.
 
 To draw them yourself, into `demos/pictures/`, which git ignores:
 
@@ -304,11 +318,11 @@ julia --project demos/picture_demo.jl
 
 <a href="https://ayarodionov.github.io/ContinuedFractionCoding.jl/toys/"><img src="docs/img/tree.png" alt="A Christmas tree hung with icicles, presents, baubles and knots made from continued fractions" width="360"></a>
 
-`toys_demo.jl` turns the pictures into ornaments, four for each of the seven
+`toys_demo.jl` turns the pictures into ornaments, four for each of the eleven
 numbers, and hangs them on a tree.
 **[▶ Turn the tree, and click a toy to hear its number's tune](https://ayarodionov.github.io/ContinuedFractionCoding.jl/toys/)**
 
-- **Icicle.** One bead for each of the first 16 quotients, bigger for a bigger
+- **Icicle.** One bead for each quotient, up to 16 of them, bigger for a bigger
   quotient. Planck's h has exactly 16, so its icicle is complete.
 - **Presents.** The squares cut from an `x`-by-1 rectangle, as gift-wrapped cubes.
 - **Bauble.** 200 seeds wound round a ball, each `x` turns after the last. Those of
@@ -319,13 +333,13 @@ The tree's branches, lights and toys each sit one golden angle after the last, a
 the star on top is a pentagram, whose lines cut one another in the golden ratio.
 
 Each toy can be saved from the page as an STL file for 3D printing. To make all
-28 at once, in millimetres, into `demos/toys/`, which git ignores:
+44 at once, in millimetres, into `demos/toys/`, which git ignores:
 
 ```
 julia --project demos/toys_demo.jl
 ```
 
-They are closed solids 6 to 11 cm tall with a loop to hang them by, but nobody
+They are closed solids 3 to 11 cm tall with a loop to hang them by, but nobody
 has test-printed them yet. Expect to need supports for all but the presents.
 
 ## Continued fractions for arithmetic
