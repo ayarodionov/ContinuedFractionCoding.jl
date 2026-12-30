@@ -14,11 +14,13 @@
 #                        terms, so it is always one closed strand.  This is the
 #                        p:q bar of *_polyrhythm.wav, bent into a loop.
 #
+# One more, curve_hops.svg, shows where the number of the cubic curve comes from.
+#
 # index.html shows them all, with knots you can turn and play: a bead runs along the
 # strand, p notes against q, tuned p/q apart.
 #
 # Run with:  julia --project demos/picture_demo.jl [output folder]
-# It writes 44 SVG files and index.html, by default into demos/pictures/.
+# It writes 53 SVG files and index.html, by default into demos/pictures/.
 include("music_demo.jl")
 
 const GROUND = "#101821"                      # behind every picture
@@ -48,6 +50,10 @@ const CAPTIONS = [
      "1 square, 2, 2, 4, 8: each run doubles and redoubles."),
     ("leap", "Leap years", "The part of a day left over each year: 1 in 4, 7 in 29, 8 in 33, 31 in 128.",
      "4 squares are the leap year every 4 years. The 7 slivers say that is a little too often."),
+    ("curve", "Cubic curve", "One hop along y² + y = x³ − x, as part of a turn. The 83 is wide, and a 23396 swallows the rest.",
+     "2 squares, then 1, 1, 1, 3: nearly the Fibonacci spiral, at first."),
+    ("cbrt2", "∛2", "A cubic irrational. Nobody has found a pattern, or proved whether the stripes stay narrow.",
+     "1 square, then 3, 1, 5."),
 ]
 
 r2(v) = string(round(Float64(v); digits = 2))
@@ -182,6 +188,99 @@ function knot(path, c)
     write_svg(path, 2R, 2R, String(take!(io)))
 end
 
+# ---- 2D: hops along a cubic curve ----
+
+# The points of y^2 + y = x^3 - x add up: the line through two of them meets the curve
+# once more, and that point flipped (y -> -1 - y) is their sum.  This is P + P or P + Q.
+function plus((x1, y1), (x2, y2))
+    slope = (x1, y1) == (x2, y2) ? (3x1^2 - 1) / (2y1 + 1) : (y2 - y1) / (x2 - x1)
+    x = slope^2 - x1 - x2
+    return x, slope * (x1 - x) - y1 - 1
+end
+
+# The point t of a turn from infinity, coming down from the top.  Close to infinity a
+# series gives it; elsewhere it is twice the point half as far round (in BigFloat, since
+# the doublings magnify rounding).
+function curve_point(t, period)
+    t = rem(t, 1, RoundNearest)
+    if abs(t) < 1 / 1024
+        z = t * period
+        return 1 / z^2 + z^2 / 5 - z^4 / 28, 1 / z^3 - z / 5 + z^3 / 14 - 1 / 2
+    end
+    half = curve_point(t / 2, period)
+    return plus(half, half)
+end
+
+const HOPS = 29
+const FURTHEST = (1, 2, 3, 5, 8, 29)          # each lands further out than all before it
+
+# Left, the whole plane squeezed into a disc, as if painted on a bowl seen from above:
+# the rim is infinity.  Right, the same branch as the circle it really is.  A ring hops
+# along both, unless the viewer has asked for less motion.
+function hops_picture(path, hop)
+    R, W, H = 270, 1240, 640
+    left, right, cy = 310, 930, 320
+    period = big"2.99345864623195962983"      # of the curve: the full turn, as an integral
+    at(t) = curve_point(big(t), period)
+    disc((x, y)) = (u = (x - 0.4) / 1.6; v = (y + 0.5) / 1.6; s = R / sqrt(1 + u^2 + v^2);
+                    (Float64(left + s * u), Float64(cy - s * v)))
+    clock(t, r = R) = (Float64(right + r * sinpi(2t)), Float64(cy - r * cospi(2t)))
+    line(ps) = "M" * join(("$(r2(x)) $(r2(y))" for (x, y) in ps), "L")
+    text((x, y), words, ink = INKS[5]) = """<text x="$(r2(x))" y="$(r2(y + 7))" fill="$ink">$words</text>"""
+
+    # when the ring is where: it glides for 60% of each hop, then rests; passing through
+    # infinity it leaves at one end of the curve and comes back at the other
+    glide = [(n + 0.6f, (n + f) * hop) for n in 0:HOPS-1 for f in 0:0.125:1]
+    for k in 0:floor(Int, HOPS * hop), side in (-1, 1)
+        n, f = fldmod(Float64((k + side * 1e-4) / hop), 1)
+        n >= 0 && push!(glide, (n + 0.6f, k + side * big(1e-4)))
+    end
+    sort!(filter!(g -> abs(rem(g[2], 1, RoundNearest)) > 1e-5, glide))
+    when(n) = string(round(100n / HOPS; digits = 4), "%")
+    frames(place) = join(("$(when(n)){transform:$(place(t))}" for (n, t) in glide), "\n")
+    shift(t) = ((x, y) = disc(at(t)); "translate($(r2(x))px,$(r2(y))px)")
+
+    io = IOBuffer()
+    print(io, """<style>
+.ring { fill: none; stroke: #fff; stroke-width: 3; animation: $(HOPS)s linear infinite; }
+#a { animation-name: a; } #b { animation-name: b; transform-origin: $(right)px $(cy)px; }
+@media (prefers-reduced-motion: reduce) { .ring { display: none; } }
+@keyframes a {
+$(frames(shift))
+}
+@keyframes b {
+$(frames(t -> "rotate($(r2(360t))deg)"))
+}
+</style>
+<g fill="none" stroke-width="3">
+<circle cx="$left" cy="$cy" r="$R" stroke="#33424f" stroke-width="1.5" stroke-dasharray="3 6"/>
+<path d="$(line(disc(plus(at(k / 160 + 1e-4), (0, 0))) for k in 0:160))" stroke="#4a5b6a"/>
+<path d="$(line(disc(at(k / 400)) for k in 1:399))" stroke="$(INKS[2])"/>
+<circle cx="$right" cy="$cy" r="$R" stroke="$(INKS[2])"/>
+<path d="$(line(clock(n * hop) for n in 0:HOPS))" stroke="$(INKS[2])" stroke-width="1" opacity="0.45"/>
+</g>
+<g font-family="system-ui, sans-serif" font-size="19" text-anchor="middle">
+""")
+    for (x, y, dy) in ((left, cy - R, 24), (left, cy + R, -24), (right, cy - R, 24))
+        println(io, """<path d="M$x $(y - 8)V$(y + 8)" stroke="$(INKS[3])" stroke-width="3"/>""",
+                text((x, y + dy), "∞", INKS[3]))
+    end
+    for n in [setdiff(1:HOPS, FURTHEST); FURTHEST...]
+        far = n in FURTHEST
+        x, y = disc(at(n * hop))
+        out = hypot(x - left, y - cy) / R     # labels go outside the rim, or to the right
+        beside = out > 0.8 ? (left + (x - left) * (1 + 24 / (R * out)), cy + (y - cy) * (1 + 24 / (R * out))) : (x + 22, y)
+        for (spot, label) in (((x, y), beside), (clock(n * hop), clock(n * hop, R + 24)))
+            println(io, """<circle cx="$(r2(spot[1]))" cy="$(r2(spot[2]))" r="$(far ? 7 : 4)" fill="$(INKS[far ? 1 : 5])"/>""",
+                    far ? text(label, n) : "")
+        end
+    end
+    println(io, """</g>
+<circle class="ring" id="a" r="12"/>
+<circle class="ring" id="b" cx="$right" cy="$(cy - R)" r="12"/>""")
+    write_svg(path, W, H, String(take!(io)))
+end
+
 # ---- the page ----
 function page(path, rows)
     figure(r, kind, alt, note) = """
@@ -212,6 +311,7 @@ function pictures(dir)
                 join(ratio.(knots), " "))
         (; file, name = title, stripes, cuts, quotients = shown, arms = arms(x), knots, start)
     end
+    hops_picture(joinpath(dir, "curve_hops.svg"), curve_hop())
     page(joinpath(dir, "index.html"), rows)
     println("\nNow open ", joinpath(dir, "index.html"))
 end

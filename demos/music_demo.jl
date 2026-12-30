@@ -13,6 +13,8 @@
 # The perfect fifth, log2(3/2) octaves, explains the scale all this is played on;
 # I0(2)/I1(2) just counts up; the rabbit constant sinks through powers of two; and
 # the fraction of a leap day in each year is a calendar four notes long.
+# Two are cubic: the size of a hop along the curve y^2 + y = x^3 - x, and cbrt(2), which is
+# also the major third of a piano.
 #
 # Every tune comes in three more versions.  In *_rhythm.wav the quotient sets
 # the rhythm too: a is a run of a drum beats, then the drum switches
@@ -224,6 +226,20 @@ const RABBIT = cf_value([big(2)^fibonacci(n) for n in 0:9])
 # 31 in 128 misses that by a quarter of a second a year; the year itself is less steady.
 const LEAP = 31 // big(128)
 
+# Points on the cubic curve y^2 + y = x^3 - x can be added.  Its unbounded branch, closed
+# up at infinity, is then a circle, and adding Q = (1, 0) turns it by a fixed part of a
+# turn, however far apart the points look.  That part comes from an elliptic integral, by
+# Gauss's arithmetic-geometric mean; e1 > e2 > e3 are where the curve is vertical.
+function curve_hop()
+    e1, e2, e3 = (2 / sqrt(big(3)) * cos((acos(-3sqrt(big(3)) / 8) - 2k * BigFloat(pi)) / 3)
+                  for k in (0, 1, 2))
+    a, b, c = sqrt(e1 - e3), sqrt(e1 - e2), sqrt(1 - e3)      # the 1 is Q's x
+    while a - b > eps(a) * 8
+        a, b, c = (a + b) / 2, sqrt(a * b), (c + sqrt(c^2 + b^2 - a^2)) / 2
+    end
+    return asin(a / c) / BigFloat(pi)
+end
+
 setprecision(BigFloat, 2_000)                 # plenty for 48 quotients
 const TUNES = [
     ("golden", "golden ratio: always 1, one note forever", (1 + sqrt(big(5))) / 2),
@@ -241,6 +257,8 @@ const TUNES = [
     ("bessel", "I0(2)/I1(2): it simply counts, 1, 2, 3, 4, ...", bessel(0) / bessel(1)),
     ("rabbit", "rabbit constant: powers of two with Fibonacci exponents (ten of them)", RABBIT),
     ("leap", "leap years: 1 in 4, 7 in 29, 8 in 33, 31 in 128", LEAP),
+    ("curve", "cubic curve: one hop along y^2 + y = x^3 - x, as part of a turn", curve_hop()),
+    ("cbrt2", "cbrt(2), a piano's major third: no pattern known", cbrt(big(2))),
 ]
 
 function save(path, channels...)

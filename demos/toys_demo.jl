@@ -1,5 +1,5 @@
 # Fun: hang continued fractions on a Christmas tree.  The pictures of picture_demo.jl
-# become ornaments you can print in 3D, four toys for each of the eleven numbers.
+# become ornaments you can print in 3D, four toys for each of the thirteen numbers.
 #
 #   *_icicle.stl  The barcode, turned on a lathe: up to 16 beads, one per quotient,
 #                 integer part first.  The larger the quotient the bigger the bead (it grows
@@ -12,7 +12,7 @@
 # On top is a pentagram, whose points are golden ratios.
 #
 # Run with:  julia --project demos/toys_demo.jl [output folder]
-# It writes 44 STL files (in millimetres) and index.html, by default into demos/toys/.
+# It writes 52 STL files (in millimetres) and index.html, by default into demos/toys/.
 include("picture_demo.jl")
 using Base64
 

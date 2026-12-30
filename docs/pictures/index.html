@@ -26,7 +26,7 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
 <main>
   <header>
     <h1>Looking at continued fractions</h1>
-    <p>Eleven numbers drawn from their quotients, in one, two and three dimensions.</p>
+    <p>Thirteen numbers drawn from their quotients, in one, two and three dimensions.</p>
   </header>
 
   <section>
@@ -44,6 +44,8 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
 <figure><img src="bessel_strip.svg" alt="I₀(2)/I₁(2): barcode"><figcaption><b>I₀(2)/I₁(2)</b> 1 2 3 4 5 6 7 8 9 10 11 12 13 14 …<br>It simply counts: 1, 2, 3, 4, 5, …</figcaption></figure>
 <figure><img src="rabbit_strip.svg" alt="Rabbit constant: barcode"><figcaption><b>Rabbit constant</b> 0 1 2 2 4 8 32 256 8192 2097152 17179869184<br>Powers of 2 whose exponents are the Fibonacci numbers, so the stripes explode.</figcaption></figure>
 <figure><img src="leap_strip.svg" alt="Leap years: barcode"><figcaption><b>Leap years</b> 0 4 7 1 3<br>The part of a day left over each year: 1 in 4, 7 in 29, 8 in 33, 31 in 128.</figcaption></figure>
+<figure><img src="curve_strip.svg" alt="Cubic curve: barcode"><figcaption><b>Cubic curve</b> 0 2 1 1 1 3 2 1 2 1 83 1 1 23396 …<br>One hop along y² + y = x³ − x, as part of a turn. The 83 is wide, and a 23396 swallows the rest.</figcaption></figure>
+<figure><img src="cbrt2_strip.svg" alt="∛2: barcode"><figcaption><b>∛2</b> 1 3 1 5 1 1 4 1 1 8 1 14 1 10 …<br>A cubic irrational. Nobody has found a pattern, or proved whether the stripes stay narrow.</figcaption></figure>
   </section>
 
   <section>
@@ -62,6 +64,8 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
 <figure><img src="bessel_squares.svg" alt="I₀(2)/I₁(2): squares"><figcaption><b>I₀(2)/I₁(2)</b> 1 square, then 2, then 3, then 4.</figcaption></figure>
 <figure><img src="rabbit_squares.svg" alt="Rabbit constant: squares"><figcaption><b>Rabbit constant</b> 1 square, 2, 2, 4, 8: each run doubles and redoubles.</figcaption></figure>
 <figure><img src="leap_squares.svg" alt="Leap years: squares"><figcaption><b>Leap years</b> 4 squares are the leap year every 4 years. The 7 slivers say that is a little too often.</figcaption></figure>
+<figure><img src="curve_squares.svg" alt="Cubic curve: squares"><figcaption><b>Cubic curve</b> 2 squares, then 1, 1, 1, 3: nearly the Fibonacci spiral, at first.</figcaption></figure>
+<figure><img src="cbrt2_squares.svg" alt="∛2: squares"><figcaption><b>∛2</b> 1 square, then 3, 1, 5.</figcaption></figure>
     </div>
   </section>
 
@@ -81,7 +85,21 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
 <figure><img src="bessel_sunflower.svg" alt="I₀(2)/I₁(2): sunflower"><figcaption><b>I₀(2)/I₁(2)</b> 30 arms at the rim</figcaption></figure>
 <figure><img src="rabbit_sunflower.svg" alt="Rabbit constant: sunflower"><figcaption><b>Rabbit constant</b> 31 arms at the rim</figcaption></figure>
 <figure><img src="leap_sunflower.svg" alt="Leap years: sunflower"><figcaption><b>Leap years</b> 128 arms at the rim</figcaption></figure>
+<figure><img src="curve_sunflower.svg" alt="Cubic curve: sunflower"><figcaption><b>Cubic curve</b> 95 arms at the rim</figcaption></figure>
+<figure><img src="cbrt2_sunflower.svg" alt="∛2: sunflower"><figcaption><b>∛2</b> 50 arms at the rim</figcaption></figure>
     </div>
+  </section>
+
+  <section>
+    <h2>Two dimensions: hops along a cubic curve</h2>
+    <p>Points on the curve y² + y = x³ − x can be added. Draw the line through two of them: it meets the curve once more,
+      and that point flipped upside down is their sum. Start at Q = (1, 0) and keep adding Q.</p>
+    <figure><img src="curve_hops.svg" alt="Left, a cubic curve with 29 points scattered along its long branch. Right, the same 29 points evenly stepped round a circle."><figcaption><b>The same 29 hops, twice.</b>
+      On the left the whole plane is squeezed into a disc whose rim is infinity. The curve leaves at the top and comes back at
+      the bottom, so it is really the loop on the right, and there every hop is the same: 0.3789… of a turn. Hops 1, 2, 3, 5, 8
+      and 29 each land further out than all before them. Those are the denominators of the convergents, 1/2, 1/3, 2/5, 3/8 and 11/29.
+      Nothing in this sequence ever lands on the grey oval.</figcaption></figure>
+    <p>That part of a turn is the number called “Cubic curve” on this page.</p>
   </section>
 
   <section>
@@ -106,7 +124,7 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
   </footer>
 </main>
 <script>
-const DATA = [{name:"Golden ratio",knots:[[1,1],[2,1],[3,2],[5,3],[8,5],[13,8],[21,13],[34,21],[55,34],[89,55],[144,89],[233,144],[377,233]],start:7},{name:"√7",knots:[[2,1],[3,1],[5,2],[8,3],[37,14],[45,17],[82,31],[127,48]],start:4},{name:"e",knots:[[2,1],[3,1],[8,3],[11,4],[19,7],[87,32],[106,39],[193,71]],start:4},{name:"π",knots:[[3,1],[22,7],[333,106],[355,113]],start:1},{name:"π + e",knots:[[5,1],[6,1],[41,7],[293,50]],start:2},{name:"Planck's h",knots:[[6,1],[7,1],[13,2],[20,3],[53,8]],start:3},{name:"ħ = h/2π",knots:[[1,1],[19,18],[58,55]],start:1},{name:"Perfect fifth",knots:[[1,1],[1,2],[3,5],[7,12],[24,41],[31,53],[179,306]],start:4},{name:"I₀(2)/I₁(2)",knots:[[1,1],[3,2],[10,7],[43,30],[225,157]],start:2},{name:"Rabbit constant",knots:[[1,1],[2,3],[5,7],[22,31],[181,255]],start:3},{name:"Leap years",knots:[[1,4],[7,29],[8,33],[31,128]],start:2}], TUBE = 0.42, GROUND = [16, 24, 33], INK = [240, 180, 60], TRAIL = [94, 214, 200];
+const DATA = [{name:"Golden ratio",knots:[[1,1],[2,1],[3,2],[5,3],[8,5],[13,8],[21,13],[34,21],[55,34],[89,55],[144,89],[233,144],[377,233]],start:7},{name:"√7",knots:[[2,1],[3,1],[5,2],[8,3],[37,14],[45,17],[82,31],[127,48]],start:4},{name:"e",knots:[[2,1],[3,1],[8,3],[11,4],[19,7],[87,32],[106,39],[193,71]],start:4},{name:"π",knots:[[3,1],[22,7],[333,106],[355,113]],start:1},{name:"π + e",knots:[[5,1],[6,1],[41,7],[293,50]],start:2},{name:"Planck's h",knots:[[6,1],[7,1],[13,2],[20,3],[53,8]],start:3},{name:"ħ = h/2π",knots:[[1,1],[19,18],[58,55]],start:1},{name:"Perfect fifth",knots:[[1,1],[1,2],[3,5],[7,12],[24,41],[31,53],[179,306]],start:4},{name:"I₀(2)/I₁(2)",knots:[[1,1],[3,2],[10,7],[43,30],[225,157]],start:2},{name:"Rabbit constant",knots:[[1,1],[2,3],[5,7],[22,31],[181,255]],start:3},{name:"Leap years",knots:[[1,4],[7,29],[8,33],[31,128]],start:2},{name:"Cubic curve",knots:[[1,2],[1,3],[2,5],[3,8],[11,29],[25,66],[36,95],[97,256],[133,351]],start:4},{name:"∛2",knots:[[1,1],[4,3],[5,4],[29,23],[34,27],[63,50],[286,227],[349,277]],start:4}], TUBE = 0.42, GROUND = [16, 24, 33], INK = [240, 180, 60], TRAIL = [94, 214, 200];
 const $ = id => document.getElementById(id), canvas = $('view'), ctx = canvas.getContext('2d');
 let number = DATA.findIndex(d => d.name === 'π'), which = DATA[number].start, points = [], width = 5;
 let tilt = 0.95, spin = 0, dragging = null, visible = false, queued = false, last = 0;

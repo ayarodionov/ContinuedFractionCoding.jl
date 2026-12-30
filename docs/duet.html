@@ -152,6 +152,18 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-c
       <div class="kinds"><button type="button" data-src="audio/leap.m4a" aria-pressed="true">Pitch</button><button type="button" data-src="audio/leap_rhythm.m4a" aria-pressed="false">Rhythm</button><button type="button" data-src="audio/leap_harmony.m4a" aria-pressed="false">Harmony</button><button type="button" data-src="audio/leap_polyrhythm.m4a" aria-pressed="false">Polyrhythm</button></div>
       <audio controls preload="metadata" src="audio/leap.m4a" aria-labelledby="solo-leap"></audio>
     </div>
+    <div class="solo" role="group" aria-labelledby="solo-curve">
+      <h3 id="solo-curve">Cubic curve</h3>
+      <p>Adding the point (1, 0) to itself hops along y² + y = x³ − x, and this is the size of a hop: 0.3789… of a turn. <a href="pictures/">See it hop.</a> The polyrhythms start like Fibonacci, 1:2, 1:3, 2:5, 3:8, then jump to 11:29.</p>
+      <div class="kinds"><button type="button" data-src="audio/curve.m4a" aria-pressed="true">Pitch</button><button type="button" data-src="audio/curve_rhythm.m4a" aria-pressed="false">Rhythm</button><button type="button" data-src="audio/curve_harmony.m4a" aria-pressed="false">Harmony</button><button type="button" data-src="audio/curve_polyrhythm.m4a" aria-pressed="false">Polyrhythm</button></div>
+      <audio controls preload="metadata" src="audio/curve.m4a" aria-labelledby="solo-curve"></audio>
+    </div>
+    <div class="solo" role="group" aria-labelledby="solo-cbrt2">
+      <h3 id="solo-cbrt2">∛2</h3>
+      <p>Four of the piano’s twelve semitones: its major third. In the harmony 5/4, the pure third, is the third chord, and the piano’s slightly wider one is where it settles. Nobody has found a pattern in the tune.</p>
+      <div class="kinds"><button type="button" data-src="audio/cbrt2.m4a" aria-pressed="true">Pitch</button><button type="button" data-src="audio/cbrt2_rhythm.m4a" aria-pressed="false">Rhythm</button><button type="button" data-src="audio/cbrt2_harmony.m4a" aria-pressed="false">Harmony</button><button type="button" data-src="audio/cbrt2_polyrhythm.m4a" aria-pressed="false">Polyrhythm</button></div>
+      <audio controls preload="metadata" src="audio/cbrt2.m4a" aria-labelledby="solo-cbrt2"></audio>
+    </div>
   </div>
   </section>
   <footer><p>Made by

@@ -227,8 +227,8 @@ julia --project demos/toys_demo.jl
 ## Music
 
 `music_demo.jl` turns continued fractions into sound: the golden ratio, √7,
-e, π, π + e, Planck's h and ħ, the perfect fifth, I₀(2)/I₁(2), the rabbit constant
-and leap years, plus a stereo duet of e and π.
+e, π, π + e, Planck's h and ħ, the perfect fifth, I₀(2)/I₁(2), the rabbit constant,
+leap years, a cubic curve and ∛2, plus a stereo duet of e and π.
 **[▶ Play them all in the browser](https://ayarodionov.github.io/ContinuedFractionCoding.jl/duet.html)**
 (saved in `docs/audio/`), or make the files yourself:
 
@@ -236,7 +236,7 @@ and leap years, plus a stereo duet of e and π.
 julia --project demos/music_demo.jl
 ```
 
-This writes 48 WAV files to `demos/music/`, which git ignores: four versions
+This writes 56 WAV files to `demos/music/`, which git ignores: four versions
 of each tune.
 
 | File | What you hear |
@@ -254,7 +254,7 @@ wanders too, and since nobody has proved it irrational, its tune might even end.
 Planck's h is a tune of 15 notes that simply ends, while ħ would play on
 forever.
 
-Four numbers have a story of their own:
+Six numbers have a story of their own:
 
 - **Perfect fifth**, log₂(3/2) = [0; 1, 1, 2, 2, 3, 1, 5, …], the interval measured
   in octaves. Its convergents are the scales that fit it: 3/5 is the five-note
@@ -266,6 +266,12 @@ Four numbers have a story of their own:
   convergents are calendars: a leap year 1 time in 4 (Julius Caesar's), 7 in 29,
   8 in 33. 31 in 128 would be off by a quarter of a second a year; ours, 97 in
   400, is off by 27 seconds.
+- **Cubic curve**, 0.37891… = [0; 2, 1, 1, 1, 3, 2, 1, 2, 1, 83, …]. Keep adding the point
+  (1, 0) to itself on y² + y = x³ − x, and this is how far each hop goes round the
+  curve, as part of a turn.
+- **∛2** = [1; 3, 1, 5, 1, 1, 4, …], the major third of a piano, four semitones of
+  twelve. Its convergents include the pure third, 5/4. Nobody has found a pattern in its
+  quotients, or proved whether they stay bounded.
 
 `planets_demo.jl` plays the solar system the same way. Each planet's year is
 divided by the year of the next planet in, using the
@@ -285,7 +291,7 @@ change.
 
 ## Pictures
 
-`picture_demo.jl` draws the eleven numbers of `music_demo.jl` in one, two and
+`picture_demo.jl` draws the thirteen numbers of `music_demo.jl` in one, two and
 three dimensions.
 **[▶ See them all, with knots you can turn and play](https://ayarodionov.github.io/ContinuedFractionCoding.jl/pictures/)**
 
@@ -308,6 +314,15 @@ three dimensions.
   web page a bead can run along it and play it: `p` notes against `q`,
   tuned `p/q` apart.
 
+One more picture shows where the cubic curve's number comes from:
+
+<img src="docs/pictures/curve_hops.svg" alt="Left, a cubic curve with 29 points scattered along it. Right, the same points stepping evenly round a circle" width="700">
+
+On the left are the first 29 hops along the curve, with the whole plane squeezed into a
+disc whose rim is infinity. On the right the curve is closed up into the loop it
+really is, and every hop is the same. Hops 1, 2, 3, 5, 8 and 29 each land further out than
+all before them, and those are the denominators of the convergents 1/2, 1/3, 2/5, 3/8, 11/29.
+
 To draw them yourself, into `demos/pictures/`, which git ignores:
 
 ```
@@ -318,7 +333,7 @@ julia --project demos/picture_demo.jl
 
 <a href="https://ayarodionov.github.io/ContinuedFractionCoding.jl/toys/"><img src="docs/img/tree.png" alt="A Christmas tree hung with icicles, presents, baubles and knots made from continued fractions" width="360"></a>
 
-`toys_demo.jl` turns the pictures into ornaments, four for each of the eleven
+`toys_demo.jl` turns the pictures into ornaments, four for each of the thirteen
 numbers, and hangs them on a tree.
 **[▶ Turn the tree, and click a toy to hear its number's tune](https://ayarodionov.github.io/ContinuedFractionCoding.jl/toys/)**
 
@@ -333,7 +348,7 @@ The tree's branches, lights and toys each sit one golden angle after the last, a
 the star on top is a pentagram, whose lines cut one another in the golden ratio.
 
 Each toy can be saved from the page as an STL file for 3D printing. To make all
-44 at once, in millimetres, into `demos/toys/`, which git ignores:
+52 at once, in millimetres, into `demos/toys/`, which git ignores:
 
 ```
 julia --project demos/toys_demo.jl

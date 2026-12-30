@@ -26,7 +26,7 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
 <main>
   <header>
     <h1>Looking at continued fractions</h1>
-    <p>Eleven numbers drawn from their quotients, in one, two and three dimensions.</p>
+    <p>Thirteen numbers drawn from their quotients, in one, two and three dimensions.</p>
   </header>
 
   <section>
@@ -52,6 +52,18 @@ canvas { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; margin:
     <div class="grid">
     {{FLOWERS}}
     </div>
+  </section>
+
+  <section>
+    <h2>Two dimensions: hops along a cubic curve</h2>
+    <p>Points on the curve y² + y = x³ − x can be added. Draw the line through two of them: it meets the curve once more,
+      and that point flipped upside down is their sum. Start at Q = (1, 0) and keep adding Q.</p>
+    <figure><img src="curve_hops.svg" alt="Left, a cubic curve with 29 points scattered along its long branch. Right, the same 29 points evenly stepped round a circle."><figcaption><b>The same 29 hops, twice.</b>
+      On the left the whole plane is squeezed into a disc whose rim is infinity. The curve leaves at the top and comes back at
+      the bottom, so it is really the loop on the right, and there every hop is the same: 0.3789… of a turn. Hops 1, 2, 3, 5, 8
+      and 29 each land further out than all before them. Those are the denominators of the convergents, 1/2, 1/3, 2/5, 3/8 and 11/29.
+      Nothing in this sequence ever lands on the grey oval.</figcaption></figure>
+    <p>That part of a turn is the number called “Cubic curve” on this page.</p>
   </section>
 
   <section>
